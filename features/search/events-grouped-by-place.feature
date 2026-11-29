@@ -95,8 +95,22 @@ Feature: Test the events grouped by place
       | limit | 2001 |
     Then the response status should be "404"
 
-  Scenario: Grouping by production is not supported
+  Scenario Outline: A parameter that only shapes a list of events is refused
     Given I am using the Search API v3 base URL
     When I send a GET request to "/events/grouped-by-place" with parameters:
-      | groupBy | productionId |
+      | <parameter> | <value> |
     Then the response status should be "404"
+    And the JSON response at "detail" should include "<name>"
+    And the JSON response at "detail" should include "is not supported when grouping events by place"
+
+    Scenarios: Grouping, sorting and facets
+      | parameter     | value        | name    |
+      | groupBy       | productionId | groupBy |
+      | sort[created] | asc          | sort    |
+      | facets[]      | regions      | facets  |
+
+    Scenarios: Embedding
+      | parameter                | value   | name                   |
+      | embed                    | true    | embed                  |
+      | embedUitpasPrices        | true    | embedUitpasPrices      |
+      | embedCalendarSummaries[] | md-text | embedCalendarSummaries |
