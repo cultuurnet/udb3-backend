@@ -30,7 +30,7 @@ Feature: Test the events grouped by place
     And the JSON response should have "member/0/geo/latitude"
 
   @testIsolation
-  Scenario: A page skips the places with more events
+  Scenario: start skips the places with the most events and limit caps the number of places
     Given I create a minimal place and save the "url" as "placeUrl"
     And I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl1"
     And I create a minimal place and save the "url" as "placeUrl"
