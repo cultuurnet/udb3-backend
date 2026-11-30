@@ -51,6 +51,26 @@ Feature: Test the events grouped by place
     And the JSON response at "member/0/eventCount" should be 1
 
   @testIsolation
+  Scenario: Places with the same number of events are sorted on their id
+    Given I create a random uuid starting with "f" and keep it as "placeIdHigh"
+    And I create a random uuid starting with "0" and keep it as "placeIdLow"
+    And I import a new place from "places/place-with-required-fields.json" with id "%{placeIdHigh}" and save the "url" as "placeUrl"
+    And I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl1"
+    And I import a new place from "places/place-with-required-fields.json" with id "%{placeIdLow}" and save the "url" as "placeUrl"
+    And I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl2"
+    And I wait for the event with url "%{eventUrl1}" to be indexed
+    And I wait for the event with url "%{eventUrl2}" to be indexed
+    And I am using the Search API v3 base URL
+    When I send a GET request to "/events/grouped-by-place" with parameters:
+      | disableDefaultFilters | true |
+    Then the response status should be "200"
+    And the JSON response at "totalItems" should be 2
+    And the JSON response at "member/0/@id" should include "%{placeIdLow}"
+    And the JSON response at "member/0/eventCount" should be 1
+    And the JSON response at "member/1/@id" should include "%{placeIdHigh}"
+    And the JSON response at "member/1/eventCount" should be 1
+
+  @testIsolation
   Scenario: The search filters decide which events are counted
     Given I create a minimal place and save the "url" as "placeUrl"
     And I create an event from "events/event-children-only.json" and save the "url" as "childrenEventUrl"
