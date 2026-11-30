@@ -6,6 +6,7 @@ namespace CultuurNet\UDB3\Steps;
 
 use Behat\Gherkin\Node\PyStringNode;
 use CultuurNet\UDB3\Json;
+use Psr\Http\Message\ResponseInterface;
 
 trait PlaceSteps
 {
@@ -137,6 +138,25 @@ trait PlaceSteps
             $variableName,
             200
         );
+    }
+
+    /**
+     * @Given I import a new place from :fileName with id :placeId and save the :jsonPath as :variableName
+     */
+    public function iImportANewPlaceFromWithIdAndSaveTheAs(
+        string $fileName,
+        string $placeId,
+        string $jsonPath,
+        string $variableName
+    ): void {
+        $this->variableState->setRandomVariable('name', 20);
+
+        $response = $this->getHttpClient()->putJSON(
+            '/places/' . $placeId,
+            $this->fixtures->loadJson($fileName, $this->variableState)
+        );
+
+        $this->keepCreatedPlace($response, $jsonPath, $variableName, 200);
     }
 
     /**
@@ -301,6 +321,12 @@ trait PlaceSteps
             $endpoint,
             $json
         );
+
+        $this->keepCreatedPlace($response, $jsonPath, $variableName, $responseStatus);
+    }
+
+    private function keepCreatedPlace(ResponseInterface $response, string $jsonPath, string $variableName, int $responseStatus): void
+    {
         $this->responseState->setResponse($response);
 
         $this->theResponseStatusShouldBe($responseStatus);
