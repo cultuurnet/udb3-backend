@@ -52,6 +52,16 @@ Feature: Test the places in the location suggestions
     And I am using the Search API v3 base URL
     Then I wait until the location suggestions for "het depot %{name}" no longer contain "Het Depot %{name} (Martelarenplein 12, 3000 Leuven)"
 
+  Scenario: A rejected place is no longer suggested
+    Given I create a place from "places/place-het-depot.json" and save the "id" as "placeId"
+    And I publish the place at "/places/%{placeId}"
+    And I am using the Search API v3 base URL
+    And I wait until the location suggestions for "het depot %{name}" contain "Het Depot %{name} (Martelarenplein 12, 3000 Leuven)"
+    And I am using the UDB3 base URL
+    When I reject the place at "/places/%{placeId}" with reason "Not a real place"
+    And I am using the Search API v3 base URL
+    Then I wait until the location suggestions for "het depot %{name}" no longer contain "Het Depot %{name} (Martelarenplein 12, 3000 Leuven)"
+
   Scenario: A place that is not published is not suggested
     Given I create a place from "places/place-het-depot.json" and save the "id" as "placeId"
     And I set the variable "unpublishedName" to "%{name}"
