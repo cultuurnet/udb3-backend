@@ -34,11 +34,15 @@ Feature: Test the places in the location suggestions
 
   Scenario: A place that is not published is not suggested
     Given I create a place from "places/place-het-depot.json" and save the "id" as "placeId"
-    And I wait for the place with url "/places/%{placeId}" to be indexed
+    And I set the variable "unpublishedName" to "%{name}"
+    # Places are processed in order, so once the published place is suggested the unpublished one was processed too.
+    And I create a place from "places/place-het-depot.json" and save the "id" as "publishedPlaceId"
+    And I publish the place at "/places/%{publishedPlaceId}"
     And I am using the Search API v3 base URL
+    And I wait until the location suggestions for "het depot %{name}" contain "Het Depot %{name} (Martelarenplein 12, 3000 Leuven)"
     When I send a GET request to "/location-suggestions" with parameters:
-      | q | het depot %{name} |
+      | q | het depot %{unpublishedName} |
     Then the JSON response should not include:
     """
-    Het Depot %{name}
+    Het Depot %{unpublishedName}
     """
