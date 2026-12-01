@@ -16,7 +16,7 @@ class AbstractPublishTest extends TestCase
      */
     public function it_can_store_a_future_publication_date(): void
     {
-        $futurePublicationDate = DateTimeFactory::fromAtom(Chronos::now()->addWeek()->toAtomString());
+        $futurePublicationDate = DateTimeFactory::fromAtom(Chronos::now()->addWeeks(1)->toAtomString());
 
         /** @var AbstractPublish&MockObject $publishCommand */
         $publishCommand = $this->getMockForAbstractClass(
@@ -58,7 +58,7 @@ class AbstractPublishTest extends TestCase
     public function it_will_default_to_now_if_publication_date_is_in_the_past(): void
     {
         $now = Chronos::now();
-        $lastMonth = $now->subMonth();
+        $lastMonth = $now->subMonths(1);
         Chronos::setTestNow($now);
 
         /** @var AbstractPublish&MockObject $publishCommand */
