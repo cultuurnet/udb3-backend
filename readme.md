@@ -36,30 +36,14 @@ make migrate
 
 ## Docker with Xdebug
 
-The docker file is provided with an optional profile to enable Xdebug.
-
-The first time you have to build both versions:
-
-### Install without Xdebug
+The development image (the `dev` target of the `Dockerfile`) has Xdebug installed, but switched off.
+Start the stack with Xdebug in debug mode with:
 
 ```
-docker compose up -d
+make up-xdebug
 ```
 
-### Install profile with Xdebug
-
-```
-docker compose --profile xdebug up -d
-```
-
-You don't have to rebuild to switch, *you can just switch between versions in your docker engine*.
-Both version are running at the same time, the image without xdebug at port 8000 and the image with xdebug at port 8001.
-
-### Using xdebug
-To bash inside the xdebug enable container, use
-```
-make bash-xdebug
-```
+Run `make up` again to switch it off. Both recreate only the containers whose settings changed.
 
 Xdebug is configured to run with trigger mode, meaning you have to modify the request to enable xdebug:
 
@@ -67,13 +51,22 @@ Xdebug is configured to run with trigger mode, meaning you have to modify the re
 - *Browser*: install a [browser debugging extension](https://www.jetbrains.com/help/phpstorm/browser-debugging-extensions.html#xdebug-helper-extension)
 - *CLI*: (useful with unit tests):
 ```
-make bash-xdebug
+make bash
 source ./docker/start-xdebug.sh
 ```
 
 ## Logs
 
-Logs are located in the `./logs` directory.
+The containers log to stdout, as they do on the servers. Follow all of them with:
+
+```
+make logs
+```
+
+or a single one with, for example, `docker compose logs --follow event-export-worker`.
+
+Each line starts with its channel. Without the `LOG_TO_STDOUT` environment variable, as on the servers that still run the
+Debian package, every channel is written to its own file in `./log` instead, as listed below.
 
 ### General logs
 
