@@ -231,12 +231,12 @@ Feature: Test the Ticketmatic integration
     And I delete the event at "%{otherEventUrl}"
 
   Scenario: Cultuurkuur no longer gets an event after its Ticketmatic link was removed or the event was deleted
-    Given I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventWithoutLinkUrl"
-    And I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "deletedEventUrl"
+    Given I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "deletedEventUrl"
+    And I delete the event at "%{deletedEventUrl}"
+    And I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventWithoutLinkUrl"
     And I set the JSON request payload from "events/ticketmatic/calendar-without-ticketmatic-link.json"
     And I send a PUT request to "%{eventWithoutLinkUrl}/calendar"
     And the response status should be "204"
-    And I delete the event at "%{deletedEventUrl}"
     And I am authorized with an OAuth client access token for "cultuurkuur"
     When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:30cc_testticketmaticcom:15960"
     Then the response status should be "200"
