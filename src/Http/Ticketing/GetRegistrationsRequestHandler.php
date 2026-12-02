@@ -30,7 +30,7 @@ final class GetRegistrationsRequestHandler implements RequestHandlerInterface
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
         if (!in_array($this->jsonWebToken->getClientId(), $this->allowedClientIds, true)) {
-            throw ApiProblem::forbidden('Only ticketing partners can look up the events of registrations.');
+            throw ApiProblem::forbidden('This client is not allowed to look up the events of registrations.');
         }
 
         $identifiers = (new QueryParameters($request))->getAsList('identifiers');

@@ -156,7 +156,7 @@ final class GetRegistrationsRequestHandlerTest extends TestCase
         $this->ticketingRegistrationRepository->expects($this->never())->method('findByIdentifiers');
 
         $this->assertCallableThrowsApiProblem(
-            ApiProblem::forbidden('Only ticketing partners can look up the events of registrations.'),
+            ApiProblem::forbidden('This client is not allowed to look up the events of registrations.'),
             fn () => $this->getRequestHandler('other-client')->handle(
                 $this->getRequest('?identifiers=' . self::IDENTIFIER)
             )
@@ -169,7 +169,7 @@ final class GetRegistrationsRequestHandlerTest extends TestCase
     public function it_forbids_a_token_without_client(): void
     {
         $this->assertCallableThrowsApiProblem(
-            ApiProblem::forbidden('Only ticketing partners can look up the events of registrations.'),
+            ApiProblem::forbidden('This client is not allowed to look up the events of registrations.'),
             fn () => $this->getRequestHandler(null)->handle($this->getRequest('?identifiers=' . self::IDENTIFIER))
         );
     }

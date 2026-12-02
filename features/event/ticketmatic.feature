@@ -285,6 +285,6 @@ Feature: Test the Ticketmatic integration
       "type": "https://api.publiq.be/probs/auth/forbidden",
       "title": "Forbidden",
       "status": 403,
-      "detail": "Only ticketing partners can look up the events of registrations."
+      "detail": "This client is not allowed to look up the events of registrations."
     }
     """
