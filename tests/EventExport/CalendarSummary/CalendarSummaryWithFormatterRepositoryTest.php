@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\EventExport\CalendarSummary;
 
-use CultuurNet\CalendarSummaryV3\CalendarSummaryTester;
+use Cake\Chronos\Chronos;
 use CultuurNet\UDB3\Json;
 use CultuurNet\UDB3\ReadModel\InMemoryDocumentRepository;
 use CultuurNet\UDB3\ReadModel\JsonDocument;
@@ -18,7 +18,7 @@ final class CalendarSummaryWithFormatterRepositoryTest extends TestCase
 
     public function setUp(): void
     {
-        CalendarSummaryTester::setTestNow(2022);
+        Chronos::setTestNow(Chronos::create(2022, 1, 1));
 
         $eventRepository = new InMemoryDocumentRepository();
         $eventRepository->save(

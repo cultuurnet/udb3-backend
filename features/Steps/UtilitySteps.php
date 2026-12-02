@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\Steps;
 
+use CultuurNet\UDB3\Model\ValueObject\Identity\Uuid;
 use CultuurNet\UDB3\State\VariableState;
 
 use function PHPUnit\Framework\assertEquals;
@@ -64,6 +65,20 @@ trait UtilitySteps
     public function iCreateARandomStringOfCharactersAndKeepItAs(int $nrOfCharacters, string $variableName): void
     {
         $this->variableState->setRandomVariable($variableName, $nrOfCharacters);
+    }
+
+    /**
+     * A fixed first character makes the order of two ids known, while the rest stays random so runs don't collide.
+     *
+     * @Given I create a random uuid starting with :prefix and keep it as :variableName
+     */
+    public function iCreateARandomUuidStartingWithAndKeepItAs(string $prefix, string $variableName): void
+    {
+        if (preg_match('/^[0-9a-f]$/', $prefix) !== 1) {
+            throw new \InvalidArgumentException('The prefix must be one hexadecimal character, got "' . $prefix . '".');
+        }
+
+        $this->variableState->setVariable($variableName, $prefix . substr(Uuid::uuid4()->toString(), 1));
     }
 
     /**

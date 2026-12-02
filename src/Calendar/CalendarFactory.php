@@ -279,11 +279,11 @@ final class CalendarFactory implements CalendarFactoryInterface
         $startDate = Chronos::instance($start);
         $endDate = Chronos::instance($end);
 
-        if ($startDate->isSameDay($endDate) && $endDate->lt($startDate)) {
-            $endDate = $endDate->addDay();
+        if ($startDate->isSameDay($endDate) && $endDate->lessThan($startDate)) {
+            $endDate = $endDate->addDays(1);
         }
 
-        if ($endDate->lt($startDate)) {
+        if ($endDate->lessThan($startDate)) {
             $endDate = $startDate;
         }
 
@@ -306,7 +306,7 @@ final class CalendarFactory implements CalendarFactoryInterface
         foreach ($timestampList as $timestamp) {
             $currentEndDate = Chronos::parse($lastTimestamp->getEndDate());
             $endDate = Chronos::parse($timestamp->getEndDate());
-            if ($currentEndDate->lt($endDate)) {
+            if ($currentEndDate->lessThan($endDate)) {
                 $lastTimestamp = $timestamp;
             }
         }
@@ -325,7 +325,7 @@ final class CalendarFactory implements CalendarFactoryInterface
         foreach ($timestampList as $timestamp) {
             $currentStartTime = Chronos::parse($firstTimestamp->getDate());
             $startTime = Chronos::parse($timestamp->getDate());
-            if ($currentStartTime->gt($startTime)) {
+            if ($currentStartTime->greaterThan($startTime)) {
                 $firstTimestamp = $timestamp;
             }
         }
