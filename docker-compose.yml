@@ -1,7 +1,13 @@
 # The deployed shape of the entry API, mirroring the compose file Puppet deploys
 # (puppet-profiles: templates/uitdatabank/entry_api/deployment/container/docker-compose.yml.erb):
 # php-fpm with an nginx sidecar in its network namespace, and the workers as separate
-# containers.
+# containers. The acceptance-test pipeline uses this file on its own, against an image built
+# from the Dockerfile's production target (see the acc-test-* targets in the Makefile).
+#
+# Local development adds docker-compose.override.yml, which Compose loads automatically. A
+# plain `docker compose up` (or `make up`) builds the `dev` target instead and mounts your
+# working tree over the code baked into it.
+#
 # ENTRY_API_IMAGE selects the image. The Makefile points it at a locally built tag; set it to
 # an ECR tag ('acceptance', 'latest', a PIPELINE_VERSION) to run a published artifact instead.
 #
@@ -141,6 +147,24 @@ services:
     depends_on:
       entry-api:
         condition: service_healthy
+
+  # Runs Behat (a dev dependency, not in the production image) from this checkout against
+  # the containers above. Started with `docker compose run`, see the acc-test-* targets in the Makefile.
+  acceptance-tests:
+    image: udb3-backend-entry-api-dev
+    build:
+      context: .
+      target: dev
+    profiles:
+      - acc-test
+    # The owner of the checkout, so vendor/ and output/ don't end up root-owned
+    user: "${ACC_TEST_USER:-0:0}"
+    environment:
+      COMPOSER_HOME: /tmp/composer
+    volumes:
+      - .:/var/www/html
+    networks:
+      uitdatabank-backend: {}
 
   mysql:
     image: 'mysql:8.4'
