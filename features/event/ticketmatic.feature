@@ -9,7 +9,7 @@ Feature: Test the Ticketmatic integration
     And I am authorized as JWT provider user "centraal_beheerder"
     And I send and accept "application/json"
     And I create a place from "places/place.json" and save the "url" as "placeUrl"
-    And I set the variable "reservationLink" to "https://leuven-school-met-cultuur.test.ticketmatic.com/30cc_testticketmaticcom/register/15960"
+    And I set the variable "reservationLink" to "https://leuven-school-met-cultuur.test.ticketmatic.com/smc-test/register/1"
 
   Scenario: A date with a Ticketmatic reservation link gets its availability from Ticketmatic
     Given I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventUrl"
@@ -19,7 +19,7 @@ Feature: Test the Ticketmatic integration
     And I delete the event at "%{eventUrl}"
 
   Scenario: A Ticketmatic reservation link with capitals is registered too
-    Given I set the variable "reservationLink" to "https://Leuven-School-Met-Cultuur.test.ticketmatic.com/30CC_testticketmaticcom/register/15960"
+    Given I set the variable "reservationLink" to "https://Leuven-School-Met-Cultuur.test.ticketmatic.com/SMC-TEST/register/1"
     And I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventUrl"
     When I get the event at "%{eventUrl}"
     Then the JSON response at "subEvent/0/bookingAvailability/type" should be "Available"
@@ -93,11 +93,11 @@ Feature: Test the Ticketmatic integration
     And I delete the event at "/events/%{copyId}"
 
   Scenario: Ticketmatic sets its waiting list on the date when the link is registered
-    Given I set the variable "reservationLink" to "https://leuven-school-met-cultuur.test.ticketmatic.com/30cc_testticketmaticcom/register/15546"
+    Given I set the variable "reservationLink" to "https://leuven-school-met-cultuur.test.ticketmatic.com/smc-test/register/2"
     And I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventUrl"
     When I get the event at "%{eventUrl}"
-    Then the JSON response at "subEvent/0/bookingAvailability/type" should be "Available"
-    And the JSON response at "subEvent/0/bookingAvailability/waitingListUrl" should be "https://leuven-school-met-cultuur.test.ticketmatic.com/30cc_testticketmaticcom/waitinglist/15546"
+    Then the JSON response at "subEvent/0/bookingAvailability/type" should be "Unavailable"
+    And the JSON response at "subEvent/0/bookingAvailability/waitingListUrl" should be "https://leuven-school-met-cultuur.test.ticketmatic.com/smc-test/waitinglist/2"
     And I delete the event at "%{eventUrl}"
 
   Scenario: A waiting list entered by the user is kept when Ticketmatic has none
@@ -121,13 +121,13 @@ Feature: Test the Ticketmatic integration
     Given I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventUrl"
     And I am authorized with an OAuth client access token for "ticketmatic"
     And I set the variable "bookingAvailabilityType" to "Unavailable"
-    And I set the variable "waitingListUrl" to "https://leuven-school-met-cultuur.test.ticketmatic.com/30cc_testticketmaticcom/waitinglist/15960"
+    And I set the variable "waitingListUrl" to "https://leuven-school-met-cultuur.test.ticketmatic.com/smc-test/waitinglist/1"
     And I set the JSON request payload from "ticketing/booking-availability-with-waiting-list.json"
     When I send a POST request to "/ticketing/booking-availability/"
     Then the response status should be "204"
     And I am authorized as JWT provider user "centraal_beheerder"
     And I get the event at "%{eventUrl}"
-    And the JSON response at "subEvent/0/bookingAvailability/waitingListUrl" should be "https://leuven-school-met-cultuur.test.ticketmatic.com/30cc_testticketmaticcom/waitinglist/15960"
+    And the JSON response at "subEvent/0/bookingAvailability/waitingListUrl" should be "https://leuven-school-met-cultuur.test.ticketmatic.com/smc-test/waitinglist/1"
 
     Given I am authorized with an OAuth client access token for "ticketmatic"
     And I set the variable "bookingAvailabilityType" to "Available"
@@ -176,7 +176,7 @@ Feature: Test the Ticketmatic integration
     And I set the JSON request payload to:
     """
     {
-      "identifier": "ticketmatic:30cc_testticketmaticcom:0",
+      "identifier": "ticketmatic:smc-test:0",
       "type": "Unavailable"
     }
     """
@@ -188,7 +188,7 @@ Feature: Test the Ticketmatic integration
       "type": "https://api.publiq.be/probs/url/not-found",
       "title": "Not Found",
       "status": 404,
-      "detail": "No reservation link is registered with identifier \"ticketmatic:30cc_testticketmaticcom:0\"."
+      "detail": "No reservation link is registered with identifier \"ticketmatic:smc-test:0\"."
     }
     """
 
@@ -197,7 +197,7 @@ Feature: Test the Ticketmatic integration
     And I set the JSON request payload to:
     """
     {
-      "identifier": "ticketmatic:30cc_testticketmaticcom:15960"
+      "identifier": "ticketmatic:smc-test:1"
     }
     """
     When I send a POST request to "/ticketing/booking-availability/"
@@ -221,9 +221,9 @@ Feature: Test the Ticketmatic integration
     Given I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "eventUrl"
     And I create an event from "events/ticketmatic/event-with-ticketmatic-link.json" and save the "url" as "otherEventUrl"
     And I am authorized with an OAuth client access token for "cultuurkuur"
-    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:30cc_testticketmaticcom:15960"
+    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:smc-test:1"
     Then the response status should be "200"
-    And the JSON response at "registrations/0/identifier" should be "ticketmatic:30cc_testticketmaticcom:15960"
+    And the JSON response at "registrations/0/identifier" should be "ticketmatic:smc-test:1"
     And the JSON response at "registrations/0/events" should include "%{eventUrl}"
     And the JSON response at "registrations/0/events" should include "%{otherEventUrl}"
     And I am authorized as JWT provider user "centraal_beheerder"
@@ -238,7 +238,7 @@ Feature: Test the Ticketmatic integration
     And I send a PUT request to "%{eventWithoutLinkUrl}/calendar"
     And the response status should be "204"
     And I am authorized with an OAuth client access token for "cultuurkuur"
-    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:30cc_testticketmaticcom:15960"
+    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:smc-test:1"
     Then the response status should be "200"
     And the JSON response at "registrations/0/events" should not include "%{eventWithoutLinkUrl}"
     And the JSON response at "registrations/0/events" should not include "%{deletedEventUrl}"
@@ -247,14 +247,14 @@ Feature: Test the Ticketmatic integration
 
   Scenario: An unknown Ticketmatic identifier gets no events
     Given I am authorized with an OAuth client access token for "cultuurkuur"
-    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:30cc_testticketmaticcom:0"
+    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:smc-test:0"
     Then the response status should be "200"
     And the JSON response should be:
     """
     {
       "registrations": [
         {
-          "identifier": "ticketmatic:30cc_testticketmaticcom:0",
+          "identifier": "ticketmatic:smc-test:0",
           "events": []
         }
       ]
@@ -277,7 +277,7 @@ Feature: Test the Ticketmatic integration
 
   Scenario: Other clients can not look up the events of Ticketmatic identifiers
     Given I am authorized with an OAuth client access token for "ticketmatic"
-    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:30cc_testticketmaticcom:15960"
+    When I send a GET request to "/ticketing/registrations/?identifiers=ticketmatic:smc-test:1"
     Then the response status should be "403"
     And the JSON response should be:
     """
