@@ -1,5 +1,5 @@
 {
-  "identifier": "ticketmatic:30cc_testticketmaticcom:15960",
+  "identifier": "ticketmatic:smc-test:1",
   "type": "%{bookingAvailabilityType}",
   "waitingListUrl": "%{waitingListUrl}"
 }
