@@ -15,6 +15,10 @@ final class BoaCapacityEventGuard
     {
     }
 
+    /**
+     * The BOA capacity lives in its own aggregate, so nothing else guarantees that the event exists. A deleted event
+     * is treated as not found.
+     */
     public function guardEventExists(string $eventId): void
     {
         try {

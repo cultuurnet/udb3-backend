@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CultuurNet\UDB3\Event;
 
 use Broadway\UuidGenerator\Rfc4122\Version4Generator;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
@@ -16,8 +17,6 @@ use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBoaCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\BoaCapacityEventGuard;
 use CultuurNet\UDB3\Http\Event\GetBoaCapacityRequestHandler;
-use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
-use CultuurNet\UDB3\User\CurrentUser;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
@@ -45,6 +44,7 @@ use CultuurNet\UDB3\Error\LoggerFactory;
 use CultuurNet\UDB3\Error\LoggerName;
 use CultuurNet\UDB3\Model\Serializer\Event\EventDenormalizer;
 use CultuurNet\UDB3\Model\ValueObject\Identity\UuidFactory\GeneratedUuidFactory;
+use CultuurNet\UDB3\User\CurrentUser;
 
 final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
 {
