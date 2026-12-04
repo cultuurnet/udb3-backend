@@ -7,6 +7,9 @@ namespace CultuurNet\UDB3\BoaCapacity;
 use Broadway\EventHandling\EventBus;
 use CultuurNet\UDB3\AggregateType;
 use CultuurNet\UDB3\BoaCapacity\CommandHandlers\DeclareMaxDailyCapacityHandler;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityProjector;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\DBALBoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 
 final class BoaCapacityServiceProvider extends AbstractServiceProvider
@@ -16,6 +19,8 @@ final class BoaCapacityServiceProvider extends AbstractServiceProvider
         return [
             BoaCapacityRepository::class,
             DeclareMaxDailyCapacityHandler::class,
+            BoaCapacityReadRepository::class,
+            BoaCapacityProjector::class,
         ];
     }
 
@@ -39,6 +44,16 @@ final class BoaCapacityServiceProvider extends AbstractServiceProvider
             fn () => new DeclareMaxDailyCapacityHandler(
                 $container->get(BoaCapacityRepository::class)
             )
+        );
+
+        $container->addShared(
+            BoaCapacityReadRepository::class,
+            fn () => new DBALBoaCapacityReadRepository($container->get('dbal_connection'))
+        );
+
+        $container->addShared(
+            BoaCapacityProjector::class,
+            fn () => new BoaCapacityProjector($container->get(BoaCapacityReadRepository::class))
         );
     }
 }
