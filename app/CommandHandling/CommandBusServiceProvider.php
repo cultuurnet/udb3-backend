@@ -66,6 +66,7 @@ use CultuurNet\UDB3\Event\EventCommandHandler;
 use CultuurNet\UDB3\Event\Productions\ProductionCommandHandler;
 use CultuurNet\UDB3\Labels\LabelServiceProvider;
 use CultuurNet\UDB3\Log\SocketIOEmitterHandler;
+use CultuurNet\UDB3\BoaCapacity\CommandHandlers\ClearMaxDailyCapacityHandler;
 use CultuurNet\UDB3\BoaCapacity\CommandHandlers\DeclareMaxDailyCapacityHandler;
 use CultuurNet\UDB3\Mailer\Handler\SendOwnershipMailCommandHandler;
 use CultuurNet\UDB3\Ownership\CommandHandlers\ApproveOwnershipHandler;
@@ -286,6 +287,7 @@ final class CommandBusServiceProvider extends AbstractServiceProvider
 
                         // BOA capacity command handlers
                         $commandBus->subscribe($container->get(DeclareMaxDailyCapacityHandler::class));
+                        $commandBus->subscribe($container->get(ClearMaxDailyCapacityHandler::class));
 
                         $commandBus->subscribe($container->get(LabelServiceProvider::COMMAND_HANDLER));
                     }
