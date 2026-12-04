@@ -42,9 +42,7 @@ final class UpdateBoaCapacityRequestHandler implements RequestHandlerInterface
         /** @var object $data */
         $data = $parser->parse($request)->getParsedBody();
 
-        $capacity = CapacityType::from($data->capacity->type) === CapacityType::Limited
-            ? Capacity::limited($data->capacity->maximum)
-            : Capacity::unlimited();
+        $capacity = Capacity::fromType(CapacityType::from($data->capacity->type), $data->capacity->maximum ?? null);
 
         // The schema only allows maxDailyCapacity as measure for now.
         $this->commandBus->dispatch(new DeclareMaxDailyCapacity($eventId, $capacity));
