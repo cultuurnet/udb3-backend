@@ -34,6 +34,11 @@ final class DBALBoaCapacityReadRepository implements BoaCapacityReadRepository
         );
     }
 
+    public function remove(Uuid $eventId): void
+    {
+        $this->connection->delete(self::TABLE, ['event_id' => $eventId->toString()]);
+    }
+
     public function find(Uuid $eventId): ?Capacity
     {
         $row = $this->connection->createQueryBuilder()

@@ -75,4 +75,28 @@ final class DBALBoaCapacityReadRepositoryTest extends TestCase
         $this->assertEquals(Capacity::limited(30), $this->repository->find($this->eventId));
         $this->assertEquals(Capacity::limited(12), $this->repository->find($this->otherEventId));
     }
+
+    /**
+     * @test
+     */
+    public function it_removes_only_the_capacity_of_the_given_event(): void
+    {
+        $this->repository->save($this->eventId, Capacity::limited(30));
+        $this->repository->save($this->otherEventId, Capacity::limited(12));
+
+        $this->repository->remove($this->eventId);
+
+        $this->assertNull($this->repository->find($this->eventId));
+        $this->assertEquals(Capacity::limited(12), $this->repository->find($this->otherEventId));
+    }
+
+    /**
+     * @test
+     */
+    public function it_removes_nothing_when_no_capacity_is_declared(): void
+    {
+        $this->repository->remove($this->eventId);
+
+        $this->assertNull($this->repository->find($this->eventId));
+    }
 }
