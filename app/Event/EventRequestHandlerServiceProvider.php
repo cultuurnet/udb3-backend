@@ -15,6 +15,9 @@ use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBoaCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\BoaCapacityEventGuard;
+use CultuurNet\UDB3\Http\Event\GetBoaCapacityRequestHandler;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
+use CultuurNet\UDB3\User\CurrentUser;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
@@ -65,6 +68,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateBirthdateRangeRequestHandler::class,
             BoaCapacityEventGuard::class,
             UpdateBoaCapacityRequestHandler::class,
+            GetBoaCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -219,6 +223,16 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             fn () => new UpdateBoaCapacityRequestHandler(
                 $container->get('event_command_bus'),
                 $container->get(BoaCapacityEventGuard::class)
+            )
+        );
+
+        $container->addShared(
+            GetBoaCapacityRequestHandler::class,
+            fn () => new GetBoaCapacityRequestHandler(
+                $container->get(BoaCapacityEventGuard::class),
+                $container->get(BoaCapacityReadRepository::class),
+                $container->get('offer_permission_voter'),
+                $container->get(CurrentUser::class)->getId()
             )
         );
 
