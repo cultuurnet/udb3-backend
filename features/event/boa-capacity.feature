@@ -21,6 +21,18 @@ Feature: Test declaring the BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity"
     Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "measure": "maxDailyCapacity",
+      "capacity": {
+        "type": "limited",
+        "maximum": 30
+      }
+    }
+    """
 
   Scenario: Declare an unlimited max daily capacity
     Given I set the JSON request payload to:
@@ -34,6 +46,52 @@ Feature: Test declaring the BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity"
     Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "measure": "maxDailyCapacity",
+      "capacity": {
+        "type": "unlimited"
+      }
+    }
+    """
+
+  Scenario: Change a declared max daily capacity
+    Given I set the JSON request payload to:
+    """
+    {
+      "measure": "maxDailyCapacity",
+      "capacity": {
+        "type": "limited",
+        "maximum": 30
+      }
+    }
+    """
+    And I send a PUT request to "%{eventUrl}/boa-capacity"
+    And I set the JSON request payload to:
+    """
+    {
+      "measure": "maxDailyCapacity",
+      "capacity": {
+        "type": "unlimited"
+      }
+    }
+    """
+    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "measure": "maxDailyCapacity",
+      "capacity": {
+        "type": "unlimited"
+      }
+    }
+    """
 
   Scenario: Declaring a capacity leaves the event unchanged
     Given I set the JSON request payload to:
@@ -213,3 +271,43 @@ Feature: Test declaring the BOA capacity of an event
     When I send a PUT request to "%{eventUrl}/boa-capacity"
     Then the response status should be "404"
     And the JSON response at "type" should be "https://api.publiq.be/probs/url/not-found"
+
+  Scenario: Get no content when no capacity is declared
+    When I send a GET request to "%{eventUrl}/boa-capacity"
+    Then the response status should be "204"
+    And the body should be ""
+
+  Scenario: Forbid getting a capacity without permission on the event
+    Given I am authorized as JWT provider user "invoerder_lgm"
+    When I send a GET request to "%{eventUrl}/boa-capacity"
+    Then the response status should be "403"
+    And the JSON response at "type" should be "https://api.publiq.be/probs/auth/forbidden"
+    And the JSON response at "detail" should include 'has no permission "Aanbod bewerken" on resource'
+
+  Scenario: Return not found when getting the capacity of an unknown event
+    When I send a GET request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"0680f399-7768-4ba0-b33a-d4d15c21282e\" was not found."
+    }
+    """
+
+  Scenario: Return not found when getting the capacity of a deleted event
+    Given I create a minimal permanent event and save the "id" as "deletedEventId"
+    And I send a DELETE request to "/events/%{deletedEventId}"
+    When I send a GET request to "/events/%{deletedEventId}/boa-capacity"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"%{deletedEventId}\" was not found."
+    }
+    """

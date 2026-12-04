@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CultuurNet\UDB3\Event;
 
 use Broadway\UuidGenerator\Rfc4122\Version4Generator;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
@@ -14,6 +15,8 @@ use CultuurNet\UDB3\Http\Event\DeparturePlacesLimitLogger;
 use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBoaCapacityRequestHandler;
+use CultuurNet\UDB3\Http\Event\BoaCapacityEventGuard;
+use CultuurNet\UDB3\Http\Event\GetBoaCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
@@ -41,6 +44,7 @@ use CultuurNet\UDB3\Error\LoggerFactory;
 use CultuurNet\UDB3\Error\LoggerName;
 use CultuurNet\UDB3\Model\Serializer\Event\EventDenormalizer;
 use CultuurNet\UDB3\Model\ValueObject\Identity\UuidFactory\GeneratedUuidFactory;
+use CultuurNet\UDB3\User\CurrentUser;
 
 final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
 {
@@ -62,7 +66,9 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateDeparturePlacesRequestHandler::class,
             UpdateChildrenOnlyRequestHandler::class,
             UpdateBirthdateRangeRequestHandler::class,
+            BoaCapacityEventGuard::class,
             UpdateBoaCapacityRequestHandler::class,
+            GetBoaCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -208,10 +214,25 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
         );
 
         $container->addShared(
+            BoaCapacityEventGuard::class,
+            fn () => new BoaCapacityEventGuard($container->get('event_jsonld_repository'))
+        );
+
+        $container->addShared(
             UpdateBoaCapacityRequestHandler::class,
             fn () => new UpdateBoaCapacityRequestHandler(
                 $container->get('event_command_bus'),
-                $container->get('event_jsonld_repository')
+                $container->get(BoaCapacityEventGuard::class)
+            )
+        );
+
+        $container->addShared(
+            GetBoaCapacityRequestHandler::class,
+            fn () => new GetBoaCapacityRequestHandler(
+                $container->get(BoaCapacityEventGuard::class),
+                $container->get(BoaCapacityReadRepository::class),
+                $container->get('offer_permission_voter'),
+                $container->get(CurrentUser::class)->getId()
             )
         );
 
