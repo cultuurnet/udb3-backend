@@ -50,6 +50,7 @@ use CultuurNet\UDB3\Organizer\OrganizerJSONLDServiceProvider;
 use CultuurNet\UDB3\Organizer\OrganizerPermissionServiceProvider;
 use CultuurNet\UDB3\Organizer\OrganizerRequestHandlerServiceProvider;
 use CultuurNet\UDB3\Organizer\OrganizerServiceProvider;
+use CultuurNet\UDB3\BoaCapacity\BoaCapacityServiceProvider;
 use CultuurNet\UDB3\Ownership\OwnershipCommandHandlerProvider;
 use CultuurNet\UDB3\Ownership\OwnershipRequestHandlerServiceProvider;
 use CultuurNet\UDB3\Ownership\OwnershipServiceProvider;
@@ -212,6 +213,9 @@ $container->addServiceProvider(new JobsServiceProvider());
 $container->addServiceProvider(new OwnershipServiceProvider());
 $container->addServiceProvider(new OwnershipCommandHandlerProvider());
 $container->addServiceProvider(new OwnershipRequestHandlerServiceProvider());
+
+/** BOA capacity */
+$container->addServiceProvider(new BoaCapacityServiceProvider());
 
 /** Mailinglist */
 $container->addServiceProvider(new MailinglistServiceProvider());
