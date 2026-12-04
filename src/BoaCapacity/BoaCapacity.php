@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CultuurNet\UDB3\BoaCapacity;
 
 use Broadway\EventSourcing\EventSourcedAggregateRoot;
+use CultuurNet\UDB3\BoaCapacity\Events\MaxDailyCapacityCleared;
 use CultuurNet\UDB3\BoaCapacity\Events\MaxDailyCapacityDeclared;
 use CultuurNet\UDB3\Model\ValueObject\Capacity\Capacity;
 
@@ -40,10 +41,24 @@ final class BoaCapacity extends EventSourcedAggregateRoot
         $this->apply(new MaxDailyCapacityDeclared($this->eventId, $maxDailyCapacity));
     }
 
+    public function clearMaxDailyCapacity(): void
+    {
+        if ($this->maxDailyCapacity === null) {
+            return;
+        }
+
+        $this->apply(new MaxDailyCapacityCleared($this->eventId));
+    }
+
     protected function applyMaxDailyCapacityDeclared(MaxDailyCapacityDeclared $maxDailyCapacityDeclared): void
     {
         $this->eventId = $maxDailyCapacityDeclared->getEventId();
         $this->id = BoaCapacityId::forEvent($this->eventId)->toString();
         $this->maxDailyCapacity = $maxDailyCapacityDeclared->getCapacity();
+    }
+
+    protected function applyMaxDailyCapacityCleared(MaxDailyCapacityCleared $maxDailyCapacityCleared): void
+    {
+        $this->maxDailyCapacity = null;
     }
 }
