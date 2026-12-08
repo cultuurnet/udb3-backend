@@ -54,6 +54,37 @@ final class CapacityTest extends TestCase
     /**
      * @test
      */
+    public function it_can_be_created_from_a_type(): void
+    {
+        $this->assertEquals(Capacity::limited(30), Capacity::fromType(CapacityType::Limited, 30));
+        $this->assertEquals(Capacity::unlimited(), Capacity::fromType(CapacityType::Unlimited, null));
+    }
+
+    /**
+     * @test
+     */
+    public function it_requires_a_maximum_for_a_limited_type(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A limited capacity needs a maximum.');
+
+        Capacity::fromType(CapacityType::Limited, null);
+    }
+
+    /**
+     * @test
+     */
+    public function it_refuses_a_maximum_for_an_unlimited_type(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('An unlimited capacity can not have a maximum.');
+
+        Capacity::fromType(CapacityType::Unlimited, 30);
+    }
+
+    /**
+     * @test
+     */
     public function it_compares_type_and_maximum(): void
     {
         $this->assertTrue(Capacity::limited(30)->sameAs(Capacity::limited(30)));

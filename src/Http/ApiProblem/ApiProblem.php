@@ -301,6 +301,13 @@ final class ApiProblem extends Exception
         return self::offerNotFound(OfferType::event(), $eventId);
     }
 
+    public static function boaMaxDailyCapacityNotFound(string $eventId): self
+    {
+        return self::urlNotFound(
+            sprintf('No maximum daily BOA capacity found for the event with id "%s".', $eventId)
+        );
+    }
+
     public static function placeNotFound(string $placeId): self
     {
         return self::offerNotFound(OfferType::place(), $placeId);

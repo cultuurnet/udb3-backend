@@ -14,9 +14,9 @@ use CultuurNet\UDB3\Http\Event\DeleteThemeRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeparturePlacesLimitLogger;
 use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
-use CultuurNet\UDB3\Http\Event\UpdateBoaCapacityRequestHandler;
+use CultuurNet\UDB3\Http\Event\UpdateBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\BoaCapacityEventGuard;
-use CultuurNet\UDB3\Http\Event\GetBoaCapacityRequestHandler;
+use CultuurNet\UDB3\Http\Event\GetBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteBoaCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
@@ -68,8 +68,8 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateChildrenOnlyRequestHandler::class,
             UpdateBirthdateRangeRequestHandler::class,
             BoaCapacityEventGuard::class,
-            UpdateBoaCapacityRequestHandler::class,
-            GetBoaCapacityRequestHandler::class,
+            UpdateBoaMaxDailyCapacityRequestHandler::class,
+            GetBoaMaxDailyCapacityRequestHandler::class,
             DeleteBoaCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
@@ -221,16 +221,16 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
         );
 
         $container->addShared(
-            UpdateBoaCapacityRequestHandler::class,
-            fn () => new UpdateBoaCapacityRequestHandler(
+            UpdateBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new UpdateBoaMaxDailyCapacityRequestHandler(
                 $container->get('event_command_bus'),
                 $container->get(BoaCapacityEventGuard::class)
             )
         );
 
         $container->addShared(
-            GetBoaCapacityRequestHandler::class,
-            fn () => new GetBoaCapacityRequestHandler(
+            GetBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new GetBoaMaxDailyCapacityRequestHandler(
                 $container->get(BoaCapacityEventGuard::class),
                 $container->get(BoaCapacityReadRepository::class),
                 $container->get('offer_permission_voter'),

@@ -16,7 +16,7 @@ use CultuurNet\UDB3\ReadModel\InMemoryDocumentRepository;
 use CultuurNet\UDB3\ReadModel\JsonDocument;
 use PHPUnit\Framework\TestCase;
 
-final class UpdateBoaCapacityRequestHandlerTest extends TestCase
+final class UpdateBoaMaxDailyCapacityRequestHandlerTest extends TestCase
 {
     use AssertApiProblemTrait;
 
@@ -26,7 +26,7 @@ final class UpdateBoaCapacityRequestHandlerTest extends TestCase
 
     private InMemoryDocumentRepository $eventDocumentRepository;
 
-    private UpdateBoaCapacityRequestHandler $handler;
+    private UpdateBoaMaxDailyCapacityRequestHandler $handler;
 
     private Psr7RequestBuilder $psr7RequestBuilder;
 
@@ -37,7 +37,7 @@ final class UpdateBoaCapacityRequestHandlerTest extends TestCase
         $this->eventDocumentRepository->save(
             new JsonDocument(self::EVENT_ID, Json::encode(['@id' => self::EVENT_ID, 'workflowStatus' => 'DRAFT']))
         );
-        $this->handler = new UpdateBoaCapacityRequestHandler(
+        $this->handler = new UpdateBoaMaxDailyCapacityRequestHandler(
             $this->commandBus,
             new BoaCapacityEventGuard($this->eventDocumentRepository)
         );
@@ -69,11 +69,11 @@ final class UpdateBoaCapacityRequestHandlerTest extends TestCase
     {
         return [
             'limited' => [
-                ['measure' => 'maxDailyCapacity', 'capacity' => ['type' => 'limited', 'maximum' => 30]],
+                ['type' => 'limited', 'maximum' => 30],
                 Capacity::limited(30),
             ],
             'unlimited' => [
-                ['measure' => 'maxDailyCapacity', 'capacity' => ['type' => 'unlimited']],
+                ['type' => 'unlimited'],
                 Capacity::unlimited(),
             ],
         ];
@@ -108,52 +108,40 @@ final class UpdateBoaCapacityRequestHandlerTest extends TestCase
                 '{{}',
                 ApiProblem::bodyInvalidSyntax('JSON'),
             ],
-            'missing measure and capacity' => [
-                '{}',
+            'missing type' => [
+                '{"maximum": 30}',
                 ApiProblem::bodyInvalidData(
-                    new SchemaError('/', 'The required properties (measure, capacity) are missing')
+                    new SchemaError('/', 'The required properties (type) are missing')
                 ),
             ],
-            'unknown measure' => [
-                '{"measure": "totalCapacity", "capacity": {"type": "unlimited"}}',
+            'unknown type' => [
+                '{"type": "unknown"}',
                 ApiProblem::bodyInvalidData(
-                    new SchemaError('/measure', 'The data should match one item from enum')
-                ),
-            ],
-            'missing capacity type' => [
-                '{"measure": "maxDailyCapacity", "capacity": {"maximum": 30}}',
-                ApiProblem::bodyInvalidData(
-                    new SchemaError('/capacity', 'The required properties (type) are missing')
-                ),
-            ],
-            'unknown capacity type' => [
-                '{"measure": "maxDailyCapacity", "capacity": {"type": "unknown"}}',
-                ApiProblem::bodyInvalidData(
-                    new SchemaError('/capacity/type', 'The data should match one item from enum')
+                    new SchemaError('/type', 'The data should match one item from enum')
                 ),
             ],
             'limited without maximum' => [
-                '{"measure": "maxDailyCapacity", "capacity": {"type": "limited"}}',
+                '{"type": "limited"}',
                 ApiProblem::bodyInvalidData(
-                    new SchemaError('/capacity', 'The required properties (maximum) are missing')
+                    new SchemaError('/', 'The required properties (maximum) are missing')
                 ),
             ],
             'unlimited with maximum' => [
-                '{"measure": "maxDailyCapacity", "capacity": {"type": "unlimited", "maximum": 30}}',
+                '{"type": "unlimited", "maximum": 30}',
                 ApiProblem::bodyInvalidData(
-                    new SchemaError('/capacity', "Property 'maximum' is not allowed")
+                    new SchemaError('/', "Property 'maximum' is not allowed")
                 ),
             ],
             'maximum of zero' => [
-                '{"measure": "maxDailyCapacity", "capacity": {"type": "limited", "maximum": 0}}',
+                '{"type": "limited", "maximum": 0}',
                 ApiProblem::bodyInvalidData(
-                    new SchemaError('/capacity/maximum', 'Number must be greater than or equal to 1')
+                    new SchemaError('/maximum', 'Number must be greater than or equal to 1')
                 ),
             ],
             'maximum that is not an integer' => [
-                '{"measure": "maxDailyCapacity", "capacity": {"type": "limited", "maximum": "30"}}',
+                '{"type": "limited", "maximum": "30"}',
                 ApiProblem::bodyInvalidData(
-                    new SchemaError('/capacity/maximum', 'The data (string) must match the type: integer')
+                    new SchemaError('/maximum', 'The data (string) must match the type: integer')
                 ),
             ],
         ];
@@ -167,7 +155,7 @@ final class UpdateBoaCapacityRequestHandlerTest extends TestCase
         $unknownEventId = 'c3a1a4d6-8a5e-4c8c-9b1a-1d2e3f4a5b6c';
         $request = $this->psr7RequestBuilder
             ->withRouteParameter('eventId', $unknownEventId)
-            ->withJsonBodyFromArray(['measure' => 'maxDailyCapacity', 'capacity' => ['type' => 'unlimited']])
+            ->withJsonBodyFromArray(['type' => 'unlimited'])
             ->build('PUT');
 
         $this->assertCallableThrowsApiProblem(
@@ -187,7 +175,7 @@ final class UpdateBoaCapacityRequestHandlerTest extends TestCase
         );
         $request = $this->psr7RequestBuilder
             ->withRouteParameter('eventId', self::EVENT_ID)
-            ->withJsonBodyFromArray(['measure' => 'maxDailyCapacity', 'capacity' => ['type' => 'unlimited']])
+            ->withJsonBodyFromArray(['type' => 'unlimited'])
             ->build('PUT');
 
         $this->assertCallableThrowsApiProblem(
