@@ -212,7 +212,7 @@ class CalendarConverter implements CalendarConverterInterface
 
             $untilEndOfSecondDay = new Period(
                 $startDate,
-                Chronos::instance($startDate)->addDay()->endOfDay()
+                Chronos::instance($startDate)->addDays(1)->endOfDay()
             );
 
             if ($untilEndOfSecondDay->contains($endDate)) {
