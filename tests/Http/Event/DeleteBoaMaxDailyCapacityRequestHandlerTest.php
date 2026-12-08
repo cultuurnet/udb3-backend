@@ -14,7 +14,7 @@ use CultuurNet\UDB3\ReadModel\InMemoryDocumentRepository;
 use CultuurNet\UDB3\ReadModel\JsonDocument;
 use PHPUnit\Framework\TestCase;
 
-final class DeleteBoaCapacityRequestHandlerTest extends TestCase
+final class DeleteBoaMaxDailyCapacityRequestHandlerTest extends TestCase
 {
     use AssertApiProblemTrait;
 
@@ -24,7 +24,7 @@ final class DeleteBoaCapacityRequestHandlerTest extends TestCase
 
     private InMemoryDocumentRepository $eventDocumentRepository;
 
-    private DeleteBoaCapacityRequestHandler $handler;
+    private DeleteBoaMaxDailyCapacityRequestHandler $handler;
 
     private Psr7RequestBuilder $psr7RequestBuilder;
 
@@ -35,7 +35,7 @@ final class DeleteBoaCapacityRequestHandlerTest extends TestCase
         $this->eventDocumentRepository->save(
             new JsonDocument(self::EVENT_ID, Json::encode(['@id' => self::EVENT_ID, 'workflowStatus' => 'DRAFT']))
         );
-        $this->handler = new DeleteBoaCapacityRequestHandler(
+        $this->handler = new DeleteBoaMaxDailyCapacityRequestHandler(
             $this->commandBus,
             new BoaCapacityEventGuard($this->eventDocumentRepository)
         );

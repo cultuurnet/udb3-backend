@@ -12,7 +12,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-final class DeleteBoaCapacityRequestHandler implements RequestHandlerInterface
+final class DeleteBoaMaxDailyCapacityRequestHandler implements RequestHandlerInterface
 {
     public function __construct(
         private readonly CommandBus $commandBus,
