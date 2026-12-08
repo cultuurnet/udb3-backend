@@ -27,6 +27,23 @@ final class Capacity
         return new self(CapacityType::Unlimited, null);
     }
 
+    public static function fromType(CapacityType $type, ?int $maximum): self
+    {
+        if ($type === CapacityType::Unlimited) {
+            if ($maximum !== null) {
+                throw new InvalidArgumentException('An unlimited capacity can not have a maximum.');
+            }
+
+            return self::unlimited();
+        }
+
+        if ($maximum === null) {
+            throw new InvalidArgumentException('A limited capacity needs a maximum.');
+        }
+
+        return self::limited($maximum);
+    }
+
     public function getType(): CapacityType
     {
         return $this->type;

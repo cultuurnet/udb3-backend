@@ -28,11 +28,10 @@ final class MaxDailyCapacityDeclared implements Serializable
 
     public static function deserialize(array $data): self
     {
-        $capacity = CapacityType::from($data['capacity']['type']) === CapacityType::Limited
-            ? Capacity::limited($data['capacity']['maximum'])
-            : Capacity::unlimited();
-
-        return new self($data['eventId'], $capacity);
+        return new self(
+            $data['eventId'],
+            Capacity::fromType(CapacityType::from($data['capacity']['type']), $data['capacity']['maximum'] ?? null)
+        );
     }
 
     public function serialize(): array

@@ -17,7 +17,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-final class UpdateBoaCapacityRequestHandler implements RequestHandlerInterface
+final class UpdateBoaMaxDailyCapacityRequestHandler implements RequestHandlerInterface
 {
     public function __construct(
         private readonly CommandBus $commandBus,
@@ -32,17 +32,14 @@ final class UpdateBoaCapacityRequestHandler implements RequestHandlerInterface
         $this->eventGuard->guardEventExists($eventId);
 
         $parser = RequestBodyParserFactory::createBaseParser(
-            new JsonSchemaValidatingRequestBodyParser(JsonSchemaLocator::EVENT_BOA_CAPACITY_PUT),
+            new JsonSchemaValidatingRequestBodyParser(JsonSchemaLocator::EVENT_BOA_CAPACITY_MAX_DAILY_PUT),
         );
 
         /** @var object $data */
         $data = $parser->parse($request)->getParsedBody();
 
-        $capacity = CapacityType::from($data->capacity->type) === CapacityType::Limited
-            ? Capacity::limited($data->capacity->maximum)
-            : Capacity::unlimited();
+        $capacity = Capacity::fromType(CapacityType::from($data->type), $data->maximum ?? null);
 
-        // The schema only allows maxDailyCapacity as measure for now.
         $this->commandBus->dispatch(new DeclareMaxDailyCapacity($eventId, $capacity));
 
         return new NoContentResponse();

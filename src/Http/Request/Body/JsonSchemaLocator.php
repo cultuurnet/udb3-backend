@@ -39,7 +39,7 @@ final class JsonSchemaLocator
     public const EVENT_SUB_EVENT_PATCH = 'event-subEvent-patch.json';
     public const EVENT_TYPICAL_AGE_RANGE_PUT = 'event-typicalAgeRange-put.json';
     public const EVENT_BIRTHDATE_RANGE_PUT = 'event-birthdateRange-put.json';
-    public const EVENT_BOA_CAPACITY_PUT = 'event-boaCapacity-put.json';
+    public const EVENT_BOA_CAPACITY_MAX_DAILY_PUT = 'event-boaCapacity-maxDaily-put.json';
     public const EVENT_VIDEOS_PATCH = 'event-videos-patch.json';
     public const EVENT_VIDEOS_POST = 'event-videos-post.json';
     public const EVENT_WORKFLOW_STATUS_PUT = 'event-workflowStatus-put.json';

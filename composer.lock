@@ -5914,12 +5914,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/cultuurnet/udb3-json-schemas.git",
-                "reference": "aab2d4097c53b30ac04a7316c5bb64d4e8ae5d6f"
+                "reference": "ce2d19918539dd51bb1c0574da6d198abc4b29a0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cultuurnet/udb3-json-schemas/zipball/aab2d4097c53b30ac04a7316c5bb64d4e8ae5d6f",
-                "reference": "aab2d4097c53b30ac04a7316c5bb64d4e8ae5d6f",
+                "url": "https://api.github.com/repos/cultuurnet/udb3-json-schemas/zipball/ce2d19918539dd51bb1c0574da6d198abc4b29a0",
+                "reference": "ce2d19918539dd51bb1c0574da6d198abc4b29a0",
                 "shasum": ""
             },
             "type": "library",
@@ -5938,7 +5938,7 @@
                 "issues": "https://github.com/cultuurnet/udb3-json-schemas/issues",
                 "source": "https://github.com/cultuurnet/udb3-json-schemas/tree/III-7605-boa-capacity"
             },
-            "time": "2026-12-03T11:56:12+00:00"
+            "time": "2026-12-07T14:26:04+00:00"
         },
         {
             "name": "ralouphie/getallheaders",
