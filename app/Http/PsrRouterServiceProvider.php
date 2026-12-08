@@ -24,7 +24,7 @@ use CultuurNet\UDB3\Http\Event\ImportEventRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateAttendanceModeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateAudienceRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
-use CultuurNet\UDB3\Http\Event\UpdateBoaCapacityRequestHandler;
+use CultuurNet\UDB3\Http\Event\UpdateBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
@@ -544,7 +544,7 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
             $routeGroup->put('{eventId}/children-only/', UpdateChildrenOnlyRequestHandler::class);
             $routeGroup->put('{eventId}/birthdate-range/', UpdateBirthdateRangeRequestHandler::class);
             $routeGroup->delete('{eventId}/birthdate-range/', DeleteBirthdateRangeRequestHandler::class);
-            $routeGroup->put('{eventId}/boa-capacity/', UpdateBoaCapacityRequestHandler::class);
+            $routeGroup->put('{eventId}/boa-capacity/max-daily/', UpdateBoaMaxDailyCapacityRequestHandler::class);
 
             /**
              * Legacy routes that we need to keep for backward compatibility.

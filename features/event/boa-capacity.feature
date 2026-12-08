@@ -1,4 +1,4 @@
-Feature: Test declaring the BOA capacity of an event
+Feature: Test declaring the maximum daily BOA capacity of an event
 
   Background:
     Given I am using the UDB3 base URL
@@ -12,57 +12,45 @@ Feature: Test declaring the BOA capacity of an event
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "limited",
-        "maximum": 30
-      }
+      "type": "limited",
+      "maximum": 30
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
 
   Scenario: Declare an unlimited max daily capacity
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unlimited"
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
 
   Scenario: Declaring a capacity leaves the event unchanged
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "limited",
-        "maximum": 30
-      }
+      "type": "limited",
+      "maximum": 30
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     And I get the event at "%{eventUrl}"
     Then the JSON response should not have "capacity"
     And the JSON response should not have "boaCapacity"
-    And the JSON response should not have "measure"
+    And the JSON response should not have "maxDailyCapacity"
 
   Scenario: Reject a limited capacity without a maximum
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "limited"
-      }
+      "type": "limited"
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "400"
     And the JSON response should be:
     """
@@ -72,7 +60,7 @@ Feature: Test declaring the BOA capacity of an event
       "status": 400,
       "schemaErrors": [
         {
-          "jsonPointer": "/capacity",
+          "jsonPointer": "/",
           "error": "The required properties (maximum) are missing"
         }
       ]
@@ -83,14 +71,11 @@ Feature: Test declaring the BOA capacity of an event
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited",
-        "maximum": 30
-      }
+      "type": "unlimited",
+      "maximum": 30
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "400"
     And the JSON response should be:
     """
@@ -100,24 +85,21 @@ Feature: Test declaring the BOA capacity of an event
       "status": 400,
       "schemaErrors": [
         {
-          "jsonPointer": "/capacity",
+          "jsonPointer": "/",
           "error": "Property 'maximum' is not allowed"
         }
       ]
     }
     """
 
-  Scenario: Reject an unknown measure
+  Scenario: Reject an unknown capacity type
     Given I set the JSON request payload to:
     """
     {
-      "measure": "totalCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unknown"
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "400"
     And the JSON response should be:
     """
@@ -127,7 +109,7 @@ Feature: Test declaring the BOA capacity of an event
       "status": 400,
       "schemaErrors": [
         {
-          "jsonPointer": "/measure",
+          "jsonPointer": "/type",
           "error": "The data should match one item from enum"
         }
       ]
@@ -138,14 +120,11 @@ Feature: Test declaring the BOA capacity of an event
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "limited",
-        "maximum": 0
-      }
+      "type": "limited",
+      "maximum": 0
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "400"
     And the JSON response should be:
     """
@@ -155,7 +134,7 @@ Feature: Test declaring the BOA capacity of an event
       "status": 400,
       "schemaErrors": [
         {
-          "jsonPointer": "/capacity/maximum",
+          "jsonPointer": "/maximum",
           "error": "Number must be greater than or equal to 1"
         }
       ]
@@ -167,13 +146,10 @@ Feature: Test declaring the BOA capacity of an event
     And I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unlimited"
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "403"
     And the JSON response at "detail" should include 'has no permission "Aanbod bewerken" on resource'
 
@@ -181,13 +157,10 @@ Feature: Test declaring the BOA capacity of an event
     Given I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unlimited"
     }
     """
-    When I send a PUT request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity"
+    When I send a PUT request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity/max-daily"
     Then the response status should be "404"
     And the JSON response should be:
     """
@@ -204,12 +177,9 @@ Feature: Test declaring the BOA capacity of an event
     And I set the JSON request payload to:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unlimited"
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "404"
     And the JSON response at "type" should be "https://api.publiq.be/probs/url/not-found"

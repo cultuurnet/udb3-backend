@@ -13,7 +13,7 @@ use CultuurNet\UDB3\Http\Event\DeleteThemeRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeparturePlacesLimitLogger;
 use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
-use CultuurNet\UDB3\Http\Event\UpdateBoaCapacityRequestHandler;
+use CultuurNet\UDB3\Http\Event\UpdateBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
@@ -62,7 +62,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateDeparturePlacesRequestHandler::class,
             UpdateChildrenOnlyRequestHandler::class,
             UpdateBirthdateRangeRequestHandler::class,
-            UpdateBoaCapacityRequestHandler::class,
+            UpdateBoaMaxDailyCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -208,8 +208,8 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
         );
 
         $container->addShared(
-            UpdateBoaCapacityRequestHandler::class,
-            fn () => new UpdateBoaCapacityRequestHandler(
+            UpdateBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new UpdateBoaMaxDailyCapacityRequestHandler(
                 $container->get('event_command_bus'),
                 $container->get('event_jsonld_repository')
             )
