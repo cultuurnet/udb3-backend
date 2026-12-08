@@ -18,16 +18,13 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
-    When I send a GET request to "%{eventUrl}/boa-capacity"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "200"
     And the JSON response should be:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "limited",
-        "maximum": 30
-      }
+      "type": "limited",
+      "maximum": 30
     }
     """
 
@@ -40,15 +37,12 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
-    When I send a GET request to "%{eventUrl}/boa-capacity"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "200"
     And the JSON response should be:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unlimited"
     }
     """
 
@@ -69,15 +63,12 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
-    When I send a GET request to "%{eventUrl}/boa-capacity"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "200"
     And the JSON response should be:
     """
     {
-      "measure": "maxDailyCapacity",
-      "capacity": {
-        "type": "unlimited"
-      }
+      "type": "unlimited"
     }
     """
 
@@ -236,20 +227,29 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     Then the response status should be "404"
     And the JSON response at "type" should be "https://api.publiq.be/probs/url/not-found"
 
-  Scenario: Get no content when no capacity is declared
-    When I send a GET request to "%{eventUrl}/boa-capacity"
-    Then the response status should be "204"
-    And the body should be ""
+  Scenario: Return not found when no capacity is declared
+    Given I create a minimal permanent event and save the "id" as "eventId"
+    When I send a GET request to "/events/%{eventId}/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "No maximum daily BOA capacity found for the event with id \"%{eventId}\"."
+    }
+    """
 
   Scenario: Forbid getting a capacity without permission on the event
     Given I am authorized as JWT provider user "invoerder_lgm"
-    When I send a GET request to "%{eventUrl}/boa-capacity"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "403"
     And the JSON response at "type" should be "https://api.publiq.be/probs/auth/forbidden"
     And the JSON response at "detail" should include 'has no permission "Aanbod bewerken" on resource'
 
   Scenario: Return not found when getting the capacity of an unknown event
-    When I send a GET request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity"
+    When I send a GET request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity/max-daily"
     Then the response status should be "404"
     And the JSON response should be:
     """
@@ -264,7 +264,7 @@ Feature: Test declaring the maximum daily BOA capacity of an event
   Scenario: Return not found when getting the capacity of a deleted event
     Given I create a minimal permanent event and save the "id" as "deletedEventId"
     And I send a DELETE request to "/events/%{deletedEventId}"
-    When I send a GET request to "/events/%{deletedEventId}/boa-capacity"
+    When I send a GET request to "/events/%{deletedEventId}/boa-capacity/max-daily"
     Then the response status should be "404"
     And the JSON response should be:
     """

@@ -21,7 +21,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 
-final class GetBoaCapacityRequestHandlerTest extends TestCase
+final class GetBoaMaxDailyCapacityRequestHandlerTest extends TestCase
 {
     use AssertApiProblemTrait;
     use AssertJsonResponseTrait;
@@ -35,7 +35,7 @@ final class GetBoaCapacityRequestHandlerTest extends TestCase
 
     private PermissionVoter&MockObject $permissionVoter;
 
-    private GetBoaCapacityRequestHandler $handler;
+    private GetBoaMaxDailyCapacityRequestHandler $handler;
 
     private Psr7RequestBuilder $psr7RequestBuilder;
 
@@ -48,7 +48,7 @@ final class GetBoaCapacityRequestHandlerTest extends TestCase
         $this->boaCapacityReadRepository = $this->createMock(BoaCapacityReadRepository::class);
         $this->permissionVoter = $this->createMock(PermissionVoter::class);
 
-        $this->handler = new GetBoaCapacityRequestHandler(
+        $this->handler = new GetBoaMaxDailyCapacityRequestHandler(
             new BoaCapacityEventGuard($this->eventDocumentRepository),
             $this->boaCapacityReadRepository,
             $this->permissionVoter,
@@ -80,11 +80,11 @@ final class GetBoaCapacityRequestHandlerTest extends TestCase
         return [
             'limited' => [
                 Capacity::limited(30),
-                ['measure' => 'maxDailyCapacity', 'capacity' => ['type' => 'limited', 'maximum' => 30]],
+                ['type' => 'limited', 'maximum' => 30],
             ],
             'unlimited' => [
                 Capacity::unlimited(),
-                ['measure' => 'maxDailyCapacity', 'capacity' => ['type' => 'unlimited']],
+                ['type' => 'unlimited'],
             ],
         ];
     }
@@ -92,15 +92,15 @@ final class GetBoaCapacityRequestHandlerTest extends TestCase
     /**
      * @test
      */
-    public function it_returns_no_content_when_nothing_is_declared(): void
+    public function it_throws_not_found_when_nothing_is_declared(): void
     {
         $this->givenPermission(true);
         $this->boaCapacityReadRepository->method('find')->willReturn(null);
 
-        $response = $this->handler->handle($this->request(self::EVENT_ID));
-
-        $this->assertEquals(204, $response->getStatusCode());
-        $this->assertEquals('', $response->getBody()->getContents());
+        $this->assertCallableThrowsApiProblem(
+            ApiProblem::boaMaxDailyCapacityNotFound(self::EVENT_ID),
+            fn () => $this->handler->handle($this->request(self::EVENT_ID))
+        );
     }
 
     /**
