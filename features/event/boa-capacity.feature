@@ -275,3 +275,117 @@ Feature: Test declaring the maximum daily BOA capacity of an event
       "detail": "The event with id \"%{deletedEventId}\" was not found."
     }
     """
+
+  Scenario: Delete a declared capacity
+    Given I create a minimal permanent event and save the "id" as "eventId"
+    And I set the JSON request payload to:
+    """
+    {
+      "type": "limited",
+      "maximum": 30
+    }
+    """
+    And I send a PUT request to "/events/%{eventId}/boa-capacity/max-daily"
+    When I send a DELETE request to "/events/%{eventId}/boa-capacity/max-daily"
+    Then the response status should be "204"
+    And the body should be ""
+    When I send a GET request to "/events/%{eventId}/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "No maximum daily BOA capacity found for the event with id \"%{eventId}\"."
+    }
+    """
+
+  Scenario: Delete when no capacity is declared
+    Given I create a minimal permanent event and save the "id" as "eventId"
+    When I send a DELETE request to "/events/%{eventId}/boa-capacity/max-daily"
+    Then the response status should be "204"
+    And the body should be ""
+    When I send a GET request to "/events/%{eventId}/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "No maximum daily BOA capacity found for the event with id \"%{eventId}\"."
+    }
+    """
+
+  Scenario: Declare a capacity again after a delete
+    Given I set the JSON request payload to:
+    """
+    {
+      "type": "limited",
+      "maximum": 30
+    }
+    """
+    And I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
+    And I send a DELETE request to "%{eventUrl}/boa-capacity/max-daily"
+    And I set the JSON request payload to:
+    """
+    {
+      "type": "limited",
+      "maximum": 30
+    }
+    """
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "type": "limited",
+      "maximum": 30
+    }
+    """
+
+  Scenario: Forbid deleting a capacity without permission on the event
+    Given I create a minimal permanent event and save the "id" as "eventId"
+    And I am authorized as JWT provider user "invoerder_lgm"
+    When I send a DELETE request to "/events/%{eventId}/boa-capacity/max-daily"
+    Then the response status should be "403"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/auth/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "User 269a8217-57a5-46b1-90e3-e9d2f91d45e5 has no permission \"Aanbod bewerken\" on resource %{eventId}"
+    }
+    """
+
+  Scenario: Return not found when deleting the capacity of an unknown event
+    When I send a DELETE request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"0680f399-7768-4ba0-b33a-d4d15c21282e\" was not found."
+    }
+    """
+
+  Scenario: Return not found when deleting the capacity of a deleted event
+    Given I create a minimal permanent event and save the "id" as "deletedEventId"
+    And I send a DELETE request to "/events/%{deletedEventId}"
+    When I send a DELETE request to "/events/%{deletedEventId}/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"%{deletedEventId}\" was not found."
+    }
+    """
