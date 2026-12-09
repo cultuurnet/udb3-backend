@@ -159,6 +159,41 @@ Feature: Test the location suggestions for search on route
       | 51    |
       | abc   |
 
+  Scenario: With the search filter coordinates no municipalities are suggested
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q            | leuven      |
+      | searchFilter | coordinates |
+    Then the response status should be "200"
+    And the JSON response should have "member/0/searchFilter/coordinates"
+    And the JSON response should not include:
+    """
+    "type":"municipality"
+    """
+
+  Scenario: With the search filter regions only municipalities are suggested
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q            | leuven  |
+      | searchFilter | regions |
+    Then the response status should be "200"
+    And the JSON response at "member/0/label" should be "Leuven"
+    And the JSON response should not include:
+    """
+    "type":"street"
+    """
+
+  Scenario: A postal code with the search filter coordinates suggests nothing
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q            | 3010        |
+      | searchFilter | coordinates |
+    Then the response status should be "200"
+    And the JSON response at "member" should have 0 entries
+
+  Scenario: A search filter other than coordinates or regions is refused
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q            | leuven |
+      | searchFilter | street |
+    Then the response status should be "404"
+
   Scenario: Typed text is required
     When I send a GET request to "/location-suggestions"
     Then the response status should be "404"
