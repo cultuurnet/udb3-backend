@@ -21,7 +21,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-final class UpdateBoaMaxDailyCapacityRequestHandler implements RequestHandlerInterface
+final class DeclareBoaMaxDailyCapacityRequestHandler implements RequestHandlerInterface
 {
     public function __construct(
         private readonly CommandBus $commandBus,

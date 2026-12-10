@@ -16,7 +16,7 @@ use CultuurNet\UDB3\ReadModel\InMemoryDocumentRepository;
 use CultuurNet\UDB3\ReadModel\JsonDocument;
 use PHPUnit\Framework\TestCase;
 
-final class UpdateBoaMaxDailyCapacityRequestHandlerTest extends TestCase
+final class DeclareBoaMaxDailyCapacityRequestHandlerTest extends TestCase
 {
     use AssertApiProblemTrait;
 
@@ -26,7 +26,7 @@ final class UpdateBoaMaxDailyCapacityRequestHandlerTest extends TestCase
 
     private InMemoryDocumentRepository $eventDocumentRepository;
 
-    private UpdateBoaMaxDailyCapacityRequestHandler $handler;
+    private DeclareBoaMaxDailyCapacityRequestHandler $handler;
 
     private Psr7RequestBuilder $psr7RequestBuilder;
 
@@ -37,7 +37,7 @@ final class UpdateBoaMaxDailyCapacityRequestHandlerTest extends TestCase
         $this->eventDocumentRepository->save(
             new JsonDocument(self::EVENT_ID, Json::encode(['@id' => self::EVENT_ID, 'workflowStatus' => 'DRAFT']))
         );
-        $this->handler = new UpdateBoaMaxDailyCapacityRequestHandler($this->commandBus, $this->eventDocumentRepository);
+        $this->handler = new DeclareBoaMaxDailyCapacityRequestHandler($this->commandBus, $this->eventDocumentRepository);
         $this->psr7RequestBuilder = new Psr7RequestBuilder();
         $this->commandBus->record();
     }
