@@ -251,8 +251,7 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
 
   Scenario: Return not found when no capacity is declared
-    Given I create a minimal permanent event and save the "id" as "eventId"
-    When I send a GET request to "/events/%{eventId}/boa-capacity/max-daily"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "404"
     And the JSON response should be:
     """
@@ -266,10 +265,19 @@ Feature: Test declaring the maximum daily BOA capacity of an event
 
   Scenario: Forbid getting a capacity without permission on the event
     Given I am authorized as JWT provider user "invoerder_lgm"
+    And I send a GET request to "/user"
+    And I keep the value of the JSON response at "uuid" as "userId"
     When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "403"
-    And the JSON response at "type" should be "https://api.publiq.be/probs/auth/forbidden"
-    And the JSON response at "detail" should include 'has no permission "Aanbod bewerken" on resource'
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/auth/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "User %{userId} has no permission \"Aanbod bewerken\" on resource %{eventId}"
+    }
+    """
 
   Scenario: Return not found when getting the capacity of an unknown event
     When I send a GET request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity/max-daily"
