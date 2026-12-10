@@ -36,4 +36,12 @@ class Uuid
     {
         return new Uuid(RamseyUuid::uuid4()->toString());
     }
+
+    /**
+     * A name-based uuid: the same namespace and name always give the same uuid.
+     */
+    public static function uuid5(Uuid $namespace, string $name): self
+    {
+        return new Uuid(RamseyUuid::uuid5($namespace->toString(), $name)->toString());
+    }
 }
