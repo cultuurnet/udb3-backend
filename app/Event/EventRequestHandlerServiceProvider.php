@@ -9,12 +9,12 @@ use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
+use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteOnlineUrlRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteThemeRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeparturePlacesLimitLogger;
 use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
-use CultuurNet\UDB3\Http\Event\UpdateBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\BoaCapacityEventGuard;
 use CultuurNet\UDB3\Http\Event\GetBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
@@ -67,7 +67,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateChildrenOnlyRequestHandler::class,
             UpdateBirthdateRangeRequestHandler::class,
             BoaCapacityEventGuard::class,
-            UpdateBoaMaxDailyCapacityRequestHandler::class,
+            DeclareBoaMaxDailyCapacityRequestHandler::class,
             GetBoaMaxDailyCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
@@ -219,8 +219,8 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
         );
 
         $container->addShared(
-            UpdateBoaMaxDailyCapacityRequestHandler::class,
-            fn () => new UpdateBoaMaxDailyCapacityRequestHandler(
+            DeclareBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new DeclareBoaMaxDailyCapacityRequestHandler(
                 $container->get('event_command_bus'),
                 $container->get(BoaCapacityEventGuard::class)
             )

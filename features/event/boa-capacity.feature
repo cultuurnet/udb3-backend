@@ -7,6 +7,7 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     And I send and accept "application/json"
     And I create a minimal place and save the "url" as "placeUrl"
     And I create a minimal permanent event and save the "url" as "eventUrl"
+    And I keep the value of the JSON response at "id" as "eventId"
 
   Scenario: Declare a limited max daily capacity
     Given I set the JSON request payload to:
@@ -80,11 +81,15 @@ Feature: Test declaring the maximum daily BOA capacity of an event
       "maximum": 30
     }
     """
-    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     And I get the event at "%{eventUrl}"
-    Then the JSON response should not have "capacity"
-    And the JSON response should not have "boaCapacity"
-    And the JSON response should not have "maxDailyCapacity"
+    And I keep the JSON response as "eventBefore"
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "204"
+    And I get the event at "%{eventUrl}"
+    And the JSON response should be:
+    """
+    %{eventBefore}
+    """
 
   Scenario: Reject a limited capacity without a maximum
     Given I set the JSON request payload to:
@@ -186,6 +191,8 @@ Feature: Test declaring the maximum daily BOA capacity of an event
 
   Scenario: Forbid declaring a capacity without permission on the event
     Given I am authorized as JWT provider user "invoerder_lgm"
+    And I send a GET request to "/user"
+    And I keep the value of the JSON response at "uuid" as "userId"
     And I set the JSON request payload to:
     """
     {
@@ -194,7 +201,15 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "403"
-    And the JSON response at "detail" should include 'has no permission "Aanbod bewerken" on resource'
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/auth/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "User %{userId} has no permission \"Aanbod bewerken\" on resource %{eventId}"
+    }
+    """
 
   Scenario: Return not found for an unknown event
     Given I set the JSON request payload to:
@@ -225,7 +240,15 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "404"
-    And the JSON response at "type" should be "https://api.publiq.be/probs/url/not-found"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"%{eventId}\" was not found."
+    }
+    """
 
   Scenario: Return not found when no capacity is declared
     Given I create a minimal permanent event and save the "id" as "eventId"

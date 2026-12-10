@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace CultuurNet\UDB3\BoaCapacity;
 
 use CultuurNet\UDB3\Model\ValueObject\Identity\Uuid;
-/** @phpstan-ignore-next-line */
-use Ramsey\Uuid\Uuid as RamseyUuid;
 
 /**
  * Every event has at most one BOA capacity aggregate. Its id is derived from the event id, so it never collides with
@@ -21,6 +19,6 @@ final class BoaCapacityId
 
     public static function forEvent(string $eventId): Uuid
     {
-        return new Uuid(RamseyUuid::uuid5(self::NAMESPACE, strtolower($eventId))->toString());
+        return Uuid::uuid5(new Uuid(self::NAMESPACE), strtolower($eventId));
     }
 }
