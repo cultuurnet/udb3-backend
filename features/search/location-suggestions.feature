@@ -139,6 +139,26 @@ Feature: Test the location suggestions for search on route
     "type":"address"
     """
 
+  Scenario: The limit sets the highest number of suggestions
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q     | lentedreef |
+      | limit | 1          |
+    Then the response status should be "200"
+    And the JSON response at "member" should have 1 entry
+    And the JSON response at "member/0/label" should be "Lentedreef, 8930 Menen"
+
+  Scenario Outline: A limit outside 1 to 50 is refused
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q     | lentedreef |
+      | limit | <limit>    |
+    Then the response status should be "404"
+
+    Examples:
+      | limit |
+      | 0     |
+      | 51    |
+      | abc   |
+
   Scenario: Typed text is required
     When I send a GET request to "/location-suggestions"
     Then the response status should be "404"
