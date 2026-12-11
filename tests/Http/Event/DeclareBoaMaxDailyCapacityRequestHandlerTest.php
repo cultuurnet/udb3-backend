@@ -37,7 +37,10 @@ final class DeclareBoaMaxDailyCapacityRequestHandlerTest extends TestCase
         $this->eventDocumentRepository->save(
             new JsonDocument(self::EVENT_ID, Json::encode(['@id' => self::EVENT_ID, 'workflowStatus' => 'DRAFT']))
         );
-        $this->handler = new DeclareBoaMaxDailyCapacityRequestHandler($this->commandBus, $this->eventDocumentRepository);
+        $this->handler = new DeclareBoaMaxDailyCapacityRequestHandler(
+            $this->commandBus,
+            new BoaCapacityEventGuard($this->eventDocumentRepository)
+        );
         $this->psr7RequestBuilder = new Psr7RequestBuilder();
         $this->commandBus->record();
     }

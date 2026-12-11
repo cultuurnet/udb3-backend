@@ -19,6 +19,15 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "type": "limited",
+      "maximum": 30
+    }
+    """
 
   Scenario: Declare an unlimited max daily capacity
     Given I set the JSON request payload to:
@@ -29,6 +38,40 @@ Feature: Test declaring the maximum daily BOA capacity of an event
     """
     When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
     Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "type": "unlimited"
+    }
+    """
+
+  Scenario: Change a declared max daily capacity
+    Given I set the JSON request payload to:
+    """
+    {
+      "type": "limited",
+      "maximum": 30
+    }
+    """
+    And I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
+    And I set the JSON request payload to:
+    """
+    {
+      "type": "unlimited"
+    }
+    """
+    When I send a PUT request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "204"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "200"
+    And the JSON response should be:
+    """
+    {
+      "type": "unlimited"
+    }
+    """
 
   Scenario: Declaring a capacity leaves the event unchanged
     Given I set the JSON request payload to:
@@ -204,5 +247,62 @@ Feature: Test declaring the maximum daily BOA capacity of an event
       "title": "Not Found",
       "status": 404,
       "detail": "The event with id \"%{eventId}\" was not found."
+    }
+    """
+
+  Scenario: Return not found when no capacity is declared
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "No maximum daily BOA capacity found for the event with id \"%{eventId}\"."
+    }
+    """
+
+  Scenario: Forbid getting a capacity without permission on the event
+    Given I am authorized as JWT provider user "invoerder_lgm"
+    And I send a GET request to "/user"
+    And I keep the value of the JSON response at "uuid" as "userId"
+    When I send a GET request to "%{eventUrl}/boa-capacity/max-daily"
+    Then the response status should be "403"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/auth/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "User %{userId} has no permission \"Aanbod bewerken\" on resource %{eventId}"
+    }
+    """
+
+  Scenario: Return not found when getting the capacity of an unknown event
+    When I send a GET request to "/events/0680f399-7768-4ba0-b33a-d4d15c21282e/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"0680f399-7768-4ba0-b33a-d4d15c21282e\" was not found."
+    }
+    """
+
+  Scenario: Return not found when getting the capacity of a deleted event
+    Given I create a minimal permanent event and save the "id" as "deletedEventId"
+    And I send a DELETE request to "/events/%{deletedEventId}"
+    When I send a GET request to "/events/%{deletedEventId}/boa-capacity/max-daily"
+    Then the response status should be "404"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/url/not-found",
+      "title": "Not Found",
+      "status": 404,
+      "detail": "The event with id \"%{deletedEventId}\" was not found."
     }
     """

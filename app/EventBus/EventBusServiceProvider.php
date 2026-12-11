@@ -26,6 +26,7 @@ use CultuurNet\UDB3\Offer\ReadModel\Metadata\OfferMetadataProjector;
 use CultuurNet\UDB3\Organizer\OrganizerJSONLDServiceProvider;
 use CultuurNet\UDB3\Organizer\OrganizerPermissionServiceProvider;
 use CultuurNet\UDB3\Ownership\Readmodels\OwnershipLDProjector;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityProjector;
 use CultuurNet\UDB3\Ownership\Readmodels\OwnershipPermissionProjector;
 use CultuurNet\UDB3\Ownership\Readmodels\OwnershipSearchProjector;
 use CultuurNet\UDB3\Place\PlaceJSONLDServiceProvider;
@@ -91,6 +92,7 @@ final class EventBusServiceProvider extends AbstractServiceProvider
                             OwnershipSearchProjector::class,
                             OwnershipPermissionProjector::class,
                             ImageLDProjector::class,
+                            BoaCapacityProjector::class,
                         ];
 
                         $initialSubscribersCount = count($subscribers);
