@@ -1,0 +1,46 @@
+# Local development only. Compose loads this file automatically on top of
+# docker-compose.yml, so `docker compose up` / `make up` is the dev stack, while the
+# acceptance-test pipeline runs the base file on its own with `-f`.
+#
+# Where the base file runs the published ECR artifact, development builds the `dev` target
+# of the Dockerfile (the production base plus composer and Xdebug) and mounts the working
+# tree over /var/www/html, so code changes need no rebuild.
+
+x-dev-app: &dev-app
+  image: udb3-backend-entry-api-dev
+  # Built once by the entry-api service
+  pull_policy: never
+  environment:
+    XDEBUG_MODE: ${XDEBUG_MODE:-off}
+  volumes:
+    - .:/var/www/html:cached
+    # Exports end up in the working tree, as before
+    - ./web/downloads:/var/www/html/web/downloads
+
+services:
+  entry-web-assets:
+    <<: *dev-app
+
+  entry-api:
+    <<: *dev-app
+    build:
+      context: .
+      target: dev
+    pull_policy: build
+
+  entry-nginx:
+    volumes:
+      - ./web:/var/www/html/web:ro
+      - ./web/downloads:/var/www/html/web/downloads:ro
+
+  bulk-label-offer-worker:
+    <<: *dev-app
+
+  mail-worker:
+    <<: *dev-app
+
+  event-export-worker:
+    <<: *dev-app
+
+  amqp-listener-uitpas:
+    <<: *dev-app
