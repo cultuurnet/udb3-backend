@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "de74b7b579645d903694ef9272cbfad5",
+    "content-hash": "e5f9a0c577de8858a3fd766810410605",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -5910,19 +5910,18 @@
         },
         {
             "name": "publiq/udb3-json-schemas",
-            "version": "dev-main",
+            "version": "dev-III-7605-boa-capacity",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cultuurnet/udb3-json-schemas.git",
-                "reference": "805dc3ce25997d10e149269410f21f3ad049d658"
+                "reference": "ce2d19918539dd51bb1c0574da6d198abc4b29a0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cultuurnet/udb3-json-schemas/zipball/805dc3ce25997d10e149269410f21f3ad049d658",
-                "reference": "805dc3ce25997d10e149269410f21f3ad049d658",
+                "url": "https://api.github.com/repos/cultuurnet/udb3-json-schemas/zipball/ce2d19918539dd51bb1c0574da6d198abc4b29a0",
+                "reference": "ce2d19918539dd51bb1c0574da6d198abc4b29a0",
                 "shasum": ""
             },
-            "default-branch": true,
             "type": "library",
             "notification-url": "https://packagist.org/downloads/",
             "license": [
@@ -5937,9 +5936,9 @@
             "description": "UiTdatabank JSON schemas, useful for validating JSON request bodies.",
             "support": {
                 "issues": "https://github.com/cultuurnet/udb3-json-schemas/issues",
-                "source": "https://github.com/cultuurnet/udb3-json-schemas/tree/III-7608-place-event-counts"
+                "source": "https://github.com/cultuurnet/udb3-json-schemas/tree/III-7605-boa-capacity"
             },
-            "time": "2026-10-28T08:13:47+00:00"
+            "time": "2026-12-07T14:26:04+00:00"
         },
         {
             "name": "ralouphie/getallheaders",

@@ -8,6 +8,7 @@ use Broadway\UuidGenerator\Rfc4122\Version4Generator;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
+use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteOnlineUrlRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteThemeRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeparturePlacesLimitLogger;
@@ -61,6 +62,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateDeparturePlacesRequestHandler::class,
             UpdateChildrenOnlyRequestHandler::class,
             UpdateBirthdateRangeRequestHandler::class,
+            DeclareBoaMaxDailyCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -202,6 +204,14 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateChildrenOnlyRequestHandler::class,
             fn () => new UpdateChildrenOnlyRequestHandler(
                 $container->get('event_command_bus')
+            )
+        );
+
+        $container->addShared(
+            DeclareBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new DeclareBoaMaxDailyCapacityRequestHandler(
+                $container->get('event_command_bus'),
+                $container->get('event_jsonld_repository')
             )
         );
 
