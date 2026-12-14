@@ -33,7 +33,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && pecl install redis-6.2.0 \
     && docker-php-ext-enable redis \
     # Prince's .deb has to match the Debian release of the base image (trixie = 13)
-    && curl -fsSL -o /tmp/prince.deb "https://www.princexml.com/download/prince_${PRINCE_VERSION}_debian13_${TARGETARCH}.deb" \
+    # princexml.com is sometimes slow enough to time out a build
+    && curl -fsSL --retry 3 --retry-delay 5 -o /tmp/prince.deb "https://www.princexml.com/download/prince_${PRINCE_VERSION}_debian13_${TARGETARCH}.deb" \
     && apt-get install -y --no-install-recommends /tmp/prince.deb \
     && rm -rf /tmp/pear /tmp/prince.deb /var/lib/apt/lists/*
 
