@@ -7,7 +7,7 @@
 # tree over /var/www/html, so code changes need no rebuild.
 
 x-dev-app: &dev-app
-  image: udb3-backend-entry-api-dev
+  image: ${COMPOSE_PROJECT_NAME:-udb3-backend}-entry-api-dev
   # Built once by the entry-api service
   pull_policy: never
   environment:

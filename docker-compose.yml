@@ -153,7 +153,7 @@ services:
   # Runs Behat (a dev dependency, not in the production image) from this checkout against
   # the containers above. Started with `docker compose run`, see the acc-test-* targets in the Makefile.
   acceptance-tests:
-    image: udb3-backend-entry-api-dev
+    image: ${COMPOSE_PROJECT_NAME:-udb3-backend}-entry-api-dev
     build:
       context: .
       target: dev
