@@ -34,6 +34,8 @@ x-entry-api: &entry-api
     - ./config.external_id_mapping_place.php:/var/www/html/config.external_id_mapping_place.php:ro
     - ./public.pem:/var/www/html/public.pem:ro
     - ./public-keycloak.pem:/var/www/html/public-keycloak.pem:ro
+    # Only php-fpm in the entry-api container reads it, the workers run the PHP CLI
+    - ./docker/php-fpm/zz-pool.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro
     # Exports are written by the workers and served by nginx
     - entry-api-downloads:/var/www/html/web/downloads
   networks:
