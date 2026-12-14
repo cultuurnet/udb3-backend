@@ -57,7 +57,10 @@ source ./docker/start-xdebug.sh
 
 ## Logs
 
-The containers log to stdout, as they do on the servers. Follow all of them with:
+Locally, every channel is written to its own file in `./log`, as listed below.
+
+The containers' own output (php-fpm, the nginx access and error log, uncaught output of the workers) goes to stdout.
+Follow all of them with:
 
 ```
 make logs
@@ -65,8 +68,8 @@ make logs
 
 or a single one with, for example, `docker compose logs --follow event-export-worker`.
 
-Each line starts with its channel. Without the `LOG_TO_STDOUT` environment variable, as on the servers that still run the
-Debian package, every channel is written to its own file in `./log` instead, as listed below.
+The acceptance-test stack and the docker servers set the `LOG_TO_STDOUT` environment variable, so there the channels
+go to stdout as well, each line starting with its channel, instead of to `./log`.
 
 ### General logs
 

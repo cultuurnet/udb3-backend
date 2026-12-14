@@ -12,6 +12,9 @@ x-dev-app: &dev-app
   pull_policy: never
   environment:
     XDEBUG_MODE: ${XDEBUG_MODE:-off}
+    # Empty, so every channel writes to its own file in ./log. Any non-empty
+    # value would send the logs to stdout.
+    LOG_TO_STDOUT: ""
   volumes:
     - .:/var/www/html:cached
     # Exports end up in the working tree, as before
