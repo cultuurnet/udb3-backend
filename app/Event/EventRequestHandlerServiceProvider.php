@@ -8,6 +8,7 @@ use Broadway\UuidGenerator\Rfc4122\Version4Generator;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
+use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteOnlineUrlRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteThemeRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeparturePlacesLimitLogger;
@@ -27,6 +28,7 @@ use CultuurNet\UDB3\Http\Event\UpdateOnlineUrlRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateSubEventsRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateThemeRequestHandler;
 use CultuurNet\UDB3\Http\Auth\Jwt\JsonWebToken;
+use CultuurNet\UDB3\Http\Ticketing\GetRegistrationsRequestHandler as GetTicketingRegistrationsRequestHandler;
 use CultuurNet\UDB3\Http\Ticketing\UpdateBookingAvailabilityRequestHandler as UpdateTicketingBookingAvailabilityRequestHandler;
 use CultuurNet\UDB3\Ticketing\Repositories\TicketingRegistrationRepository;
 use CultuurNet\UDB3\Http\Import\ImportPriceInfoRequestBodyParser;
@@ -49,6 +51,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateLocationRequestHandler::class,
             UpdateSubEventsRequestHandler::class,
             UpdateTicketingBookingAvailabilityRequestHandler::class,
+            GetTicketingRegistrationsRequestHandler::class,
             UpdateThemeRequestHandler::class,
             DeleteThemeRequestHandler::class,
             UpdateAttendanceModeRequestHandler::class,
@@ -59,6 +62,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateDeparturePlacesRequestHandler::class,
             UpdateChildrenOnlyRequestHandler::class,
             UpdateBirthdateRangeRequestHandler::class,
+            DeclareBoaMaxDailyCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -121,6 +125,16 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
                 $container->get(TicketingRegistrationRepository::class),
                 $container->get(JsonWebToken::class),
                 $container->get('config')['ticketing']['ticketmatic']['client_ids'] ?? []
+            )
+        );
+
+        $container->addShared(
+            GetTicketingRegistrationsRequestHandler::class,
+            fn () => new GetTicketingRegistrationsRequestHandler(
+                $container->get(TicketingRegistrationRepository::class),
+                $container->get('event_iri_generator'),
+                $container->get(JsonWebToken::class),
+                $container->get('config')['ticketing']['ticketmatic']['lookup_client_ids'] ?? []
             )
         );
 
@@ -190,6 +204,14 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             UpdateChildrenOnlyRequestHandler::class,
             fn () => new UpdateChildrenOnlyRequestHandler(
                 $container->get('event_command_bus')
+            )
+        );
+
+        $container->addShared(
+            DeclareBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new DeclareBoaMaxDailyCapacityRequestHandler(
+                $container->get('event_command_bus'),
+                $container->get('event_jsonld_repository')
             )
         );
 

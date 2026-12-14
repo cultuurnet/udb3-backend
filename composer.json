@@ -60,7 +60,7 @@
     "predis/predis": "~1.0",
     "psr/http-server-middleware": "^1.0",
     "psr/log": "^1.0",
-    "publiq/udb3-json-schemas": "dev-main",
+    "publiq/udb3-json-schemas": "dev-III-7605-boa-capacity",
     "ramsey/uuid": "^3.2.0",
     "rase/socket.io-emitter": "0.6.1",
     "sentry/sentry": "^3.6",
@@ -70,6 +70,7 @@
     "symfony/mailer": "^5.4",
     "symfony/process": "^6.4",
     "symfony/serializer": "^v3.1.10",
+    "symfony/translation-contracts": "^3.7",
     "twig/twig": "~3.27",
     "webmozart/assert": "^1.2",
     "willdurand/geocoder": "^4.5",
@@ -102,7 +103,10 @@
   "extra": {
     "branch-alias": {
       "dev-master": "0.x-dev"
-    }
+    },
+    "unused": [
+      "symfony/translation-contracts"
+    ]
   },
   "config": {
     "allow-plugins": {

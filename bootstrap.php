@@ -6,6 +6,7 @@ use CultuurNet\UDB3\Address\AddressServiceProvider;
 use CultuurNet\UDB3\AMQP\AMQPConnectionServiceProvider;
 use CultuurNet\UDB3\AMQP\AMQPPublisherServiceProvider;
 use CultuurNet\UDB3\Authentication\AuthServiceProvider;
+use CultuurNet\UDB3\BoaCapacity\BoaCapacityServiceProvider;
 use CultuurNet\UDB3\Cache\CacheServiceProvider;
 use CultuurNet\UDB3\Clock\ClockServiceProvider;
 use CultuurNet\UDB3\CommandHandling\CommandBusServiceProvider;
@@ -212,6 +213,9 @@ $container->addServiceProvider(new JobsServiceProvider());
 $container->addServiceProvider(new OwnershipServiceProvider());
 $container->addServiceProvider(new OwnershipCommandHandlerProvider());
 $container->addServiceProvider(new OwnershipRequestHandlerServiceProvider());
+
+/** BOA capacity */
+$container->addServiceProvider(new BoaCapacityServiceProvider());
 
 /** Mailinglist */
 $container->addServiceProvider(new MailinglistServiceProvider());

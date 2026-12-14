@@ -17,6 +17,7 @@ use CultuurNet\UDB3\Http\Curators\GetNewsArticleRequestHandler;
 use CultuurNet\UDB3\Http\Curators\GetNewsArticlesRequestHandler;
 use CultuurNet\UDB3\Http\Curators\UpdateNewsArticleRequestHandler;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
+use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteOnlineUrlRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteThemeRequestHandler;
@@ -155,6 +156,7 @@ use CultuurNet\UDB3\Http\SavedSearches\CreateSavedSearchRequestHandler;
 use CultuurNet\UDB3\Http\SavedSearches\DeleteSavedSearchRequestHandler;
 use CultuurNet\UDB3\Http\SavedSearches\ReadSavedSearchesRequestHandler;
 use CultuurNet\UDB3\Http\SavedSearches\UpdateSavedSearchRequestHandler;
+use CultuurNet\UDB3\Http\Ticketing\GetRegistrationsRequestHandler as GetTicketingRegistrationsRequestHandler;
 use CultuurNet\UDB3\Http\Ticketing\UpdateBookingAvailabilityRequestHandler as UpdateTicketingBookingAvailabilityRequestHandler;
 use CultuurNet\UDB3\Http\User\GetCurrentUserRequestHandler;
 use CultuurNet\UDB3\Http\User\GetUserByEmailRequestHandler;
@@ -542,6 +544,7 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
             $routeGroup->put('{eventId}/children-only/', UpdateChildrenOnlyRequestHandler::class);
             $routeGroup->put('{eventId}/birthdate-range/', UpdateBirthdateRangeRequestHandler::class);
             $routeGroup->delete('{eventId}/birthdate-range/', DeleteBirthdateRangeRequestHandler::class);
+            $routeGroup->put('{eventId}/boa-capacity/max-daily/', DeclareBoaMaxDailyCapacityRequestHandler::class);
 
             /**
              * Legacy routes that we need to keep for backward compatibility.
@@ -696,5 +699,6 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
     private function bindTicketing(Router $router): void
     {
         $router->post('/ticketing/booking-availability/', UpdateTicketingBookingAvailabilityRequestHandler::class);
+        $router->get('/ticketing/registrations/', GetTicketingRegistrationsRequestHandler::class);
     }
 }

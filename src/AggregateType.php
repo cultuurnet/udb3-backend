@@ -15,6 +15,7 @@ use CultuurNet\UDB3\Model\ValueObject\String\Enum;
  * @method static AggregateType role()
  * @method static AggregateType label()
  * @method static AggregateType ownership()
+ * @method static AggregateType boa_capacity()
  */
 final class AggregateType extends Enum
 {
@@ -29,6 +30,7 @@ final class AggregateType extends Enum
             'role',
             'label',
             'ownership',
+            'boa_capacity',
         ];
     }
 }
