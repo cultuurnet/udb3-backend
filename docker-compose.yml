@@ -1,22 +1,11 @@
-# The deployed shape of the entry API, mirroring the compose file Puppet deploys
-# (puppet-profiles: templates/uitdatabank/entry_api/deployment/container/docker-compose.yml.erb):
-# php-fpm with an nginx sidecar in its network namespace, and the workers as separate
-# containers. The acceptance-test pipeline uses this file on its own, against an image built
-# from the Dockerfile's production target (see the acc-test-* targets in the Makefile).
+# The entry API as it is deployed: php-fpm with an nginx sidecar in its network namespace,
+# and the workers as separate containers. The acceptance tests run this file on its own
+# (make acc-test-*); local development adds docker-compose.override.yml automatically.
 #
-# Local development adds docker-compose.override.yml, which Compose loads automatically. A
-# plain `docker compose up` (or `make up`) builds the `dev` target instead and mounts your
-# working tree over the code baked into it.
+# ENTRY_API_IMAGE selects the image: a local build, or an ECR tag.
 #
-# ENTRY_API_IMAGE selects the image. The Makefile points it at a locally built tag; set it to
-# an ECR tag ('acceptance', 'latest', a PIPELINE_VERSION) to run a published artifact instead.
-#
-# What differs from the servers:
-# - a bridge network with service names instead of network_mode: host, so the workers reach
-#   Redis at redis:6379 and nginx listens on port 80 (config.php's own URL is io.uitdatabank.local:80)
-# - the configuration comes from the files `make config` copies into the checkout
-# - MySQL, Redis, RabbitMQ and Mailpit run here instead of on other hosts
-# - the UiTPAS AMQP listener only starts with the uitpas profile, the local RabbitMQ has no UiTPAS queue
+# Unlike on the servers, the containers share a bridge network, the config files come from
+# the checkout (make config), and MySQL, Redis, RabbitMQ and Mailpit run in the stack.
 
 x-entry-api: &entry-api
   image: ${ENTRY_API_IMAGE:-757200591793.dkr.ecr.eu-west-1.amazonaws.com/uitdatabank/entry-api:latest}
@@ -41,7 +30,7 @@ x-entry-api: &entry-api
   networks:
     uitdatabank-backend: {}
 
-# Same command, working directory and environment as the systemd units of the deb
+# One php-resque worker per queue
 x-resque-worker: &resque-worker
   <<: *entry-api
   working_dir: /var/www/html/vendor/chrisboulton/php-resque
@@ -142,6 +131,7 @@ services:
   amqp-listener-uitpas:
     <<: *entry-api
     container_name: amqp-listener-uitpas.${UDB3_STACK:-uitdatabank}
+    # Opt-in: the local RabbitMQ has no UiTPAS queue
     profiles:
       - uitpas
     # bin/udb3.php sets API_NAME from this exact command name
@@ -150,8 +140,7 @@ services:
       entry-api:
         condition: service_healthy
 
-  # Runs Behat (a dev dependency, not in the production image) from this checkout against
-  # the containers above. Started with `docker compose run`, see the acc-test-* targets in the Makefile.
+  # Runs Behat, a dev dependency, against the containers above (make acc-test-*)
   acceptance-tests:
     image: ${COMPOSE_PROJECT_NAME:-udb3-backend}-entry-api-dev
     build:

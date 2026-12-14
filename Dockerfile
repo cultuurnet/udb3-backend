@@ -1,6 +1,5 @@
 # --------------------------------------------------
-# Base: PHP-FPM, the extensions and settings the uitdatabank-web nodes get from
-# profiles::php, and PrinceXML
+# Base: PHP-FPM with the extensions the app needs, and PrinceXML
 # --------------------------------------------------
 FROM php:8.3-fpm-trixie AS base
 
@@ -32,16 +31,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
     && pecl install redis-6.2.0 \
     && docker-php-ext-enable redis \
-    # Prince's .deb has to match the Debian release of the base image (trixie = 13)
-    # princexml.com is sometimes slow enough to time out a build
+    # Prince's .deb has to match the base image's Debian release (trixie = 13)
     && curl -fsSL --retry 3 --retry-delay 5 -o /tmp/prince.deb "https://www.princexml.com/download/prince_${PRINCE_VERSION}_debian13_${TARGETARCH}.deb" \
     && apt-get install -y --no-install-recommends /tmp/prince.deb \
     && rm -rf /tmp/pear /tmp/prince.deb /var/lib/apt/lists/*
 
-# The nodes run Ubuntu's php.ini, which is php.ini-production, plus the
-# profiles::php settings and the per-node Hiera ones. Ubuntu's CLI php.ini sets
-# memory_limit = -1, which the workers and cron jobs rely on, so that is the
-# default here and php-fpm gets php.ini-production's 128M back through its pool.
+# The workers and CLI commands need an unlimited memory_limit, web requests get 128M
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && { \
         echo 'memory_limit = -1'; \
@@ -79,14 +74,13 @@ RUN composer install \
 
 COPY . .
 
-# cache/ and session/ are created by the deb build as well
+# The directories the app writes to at runtime
 RUN mkdir -p cache session log web/downloads web/uploads \
     && composer dump-autoload --no-dev --optimize
 
 # --------------------------------------------------
-# Dev: base + composer and Xdebug, used by docker-compose.yml. The source is
-# bind-mounted there, so nothing is copied in. Xdebug stays off unless
-# XDEBUG_MODE is set.
+# Dev: base + composer and Xdebug (off unless XDEBUG_MODE is set). The source
+# is bind-mounted, so nothing is copied in
 # --------------------------------------------------
 FROM base AS dev
 
@@ -107,8 +101,7 @@ ENV XDEBUG_MODE=off
 WORKDIR /var/www/html
 
 # --------------------------------------------------
-# Runner: base + built app, no composer. The last stage, so a plain
-# `docker build .` (as in the Jenkinsfile) builds this one
+# Runner: base + built app. The last stage, so a plain `docker build .` builds it
 # --------------------------------------------------
 FROM base
 
