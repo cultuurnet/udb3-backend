@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CultuurNet\UDB3\BoaCapacity\Readmodels;
+namespace CultuurNet\UDB3\BoaCapacity\ReadModel;
 
 use CultuurNet\UDB3\Model\ValueObject\Capacity\Capacity;
 use CultuurNet\UDB3\Model\ValueObject\Capacity\CapacityType;
@@ -53,8 +53,9 @@ final class DBALBoaCapacityReadRepository implements BoaCapacityReadRepository
             return null;
         }
 
-        return CapacityType::from($row['capacity_type']) === CapacityType::Limited
-            ? Capacity::limited((int) $row['maximum'])
-            : Capacity::unlimited();
+        return Capacity::fromType(
+            CapacityType::from($row['capacity_type']),
+            $row['maximum'] === null ? null : (int) $row['maximum']
+        );
     }
 }

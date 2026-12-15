@@ -56,4 +56,18 @@ class UuidTest extends TestCase
         $uuid = Uuid::uuid4();
         $this->assertInstanceOf(Uuid::class, $uuid);
     }
+
+    /**
+     * @test
+     */
+    public function it_should_generate_a_name_based_uuid5(): void
+    {
+        $namespace = new Uuid('6ba7b810-9dad-11d1-80b4-00c04fd430c8');
+
+        // The RFC 4122 example: the DNS namespace with the name "www.example.com".
+        $this->assertEquals(
+            new Uuid('2ed6657d-e927-568b-95e1-2665a8aea6a2'),
+            Uuid::uuid5($namespace, 'www.example.com')
+        );
+    }
 }

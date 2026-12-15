@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace CultuurNet\UDB3\BoaCapacity\Readmodels;
+namespace CultuurNet\UDB3\BoaCapacity\ReadModel;
 
 use Broadway\Domain\DateTime;
 use Broadway\Domain\DomainMessage;

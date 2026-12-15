@@ -8,9 +8,9 @@ use Broadway\EventHandling\EventBus;
 use CultuurNet\UDB3\AggregateType;
 use CultuurNet\UDB3\BoaCapacity\CommandHandlers\ClearMaxDailyCapacityHandler;
 use CultuurNet\UDB3\BoaCapacity\CommandHandlers\DeclareMaxDailyCapacityHandler;
-use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityProjector;
-use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityReadRepository;
-use CultuurNet\UDB3\BoaCapacity\Readmodels\DBALBoaCapacityReadRepository;
+use CultuurNet\UDB3\BoaCapacity\ReadModel\BoaCapacityProjector;
+use CultuurNet\UDB3\BoaCapacity\ReadModel\BoaCapacityReadRepository;
+use CultuurNet\UDB3\BoaCapacity\ReadModel\DBALBoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 
 final class BoaCapacityServiceProvider extends AbstractServiceProvider
