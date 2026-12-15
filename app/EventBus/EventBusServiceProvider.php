@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CultuurNet\UDB3\EventBus;
 
 use Broadway\EventHandling\EventBus;
+use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityProjector;
 use CultuurNet\UDB3\Broadway\AMQP\AMQPPublisher;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\EventJSONLDServiceProvider;
@@ -26,7 +27,6 @@ use CultuurNet\UDB3\Offer\ReadModel\Metadata\OfferMetadataProjector;
 use CultuurNet\UDB3\Organizer\OrganizerJSONLDServiceProvider;
 use CultuurNet\UDB3\Organizer\OrganizerPermissionServiceProvider;
 use CultuurNet\UDB3\Ownership\Readmodels\OwnershipLDProjector;
-use CultuurNet\UDB3\BoaCapacity\Readmodels\BoaCapacityProjector;
 use CultuurNet\UDB3\Ownership\Readmodels\OwnershipPermissionProjector;
 use CultuurNet\UDB3\Ownership\Readmodels\OwnershipSearchProjector;
 use CultuurNet\UDB3\Place\PlaceJSONLDServiceProvider;

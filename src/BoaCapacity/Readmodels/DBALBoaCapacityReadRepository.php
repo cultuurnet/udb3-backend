@@ -48,8 +48,9 @@ final class DBALBoaCapacityReadRepository implements BoaCapacityReadRepository
             return null;
         }
 
-        return CapacityType::from($row['capacity_type']) === CapacityType::Limited
-            ? Capacity::limited((int) $row['maximum'])
-            : Capacity::unlimited();
+        return Capacity::fromType(
+            CapacityType::from($row['capacity_type']),
+            $row['maximum'] === null ? null : (int) $row['maximum']
+        );
     }
 }
