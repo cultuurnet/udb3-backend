@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CultuurNet\UDB3\BoaCapacity;
 
 use Broadway\EventSourcing\Testing\AggregateRootScenarioTestCase;
+use CultuurNet\UDB3\BoaCapacity\Events\MaxDailyCapacityCleared;
 use CultuurNet\UDB3\BoaCapacity\Events\MaxDailyCapacityDeclared;
 use CultuurNet\UDB3\Model\ValueObject\Capacity\Capacity;
 
@@ -70,5 +71,53 @@ final class BoaCapacityTest extends AggregateRootScenarioTestCase
             ])
             ->when(fn (BoaCapacity $boaCapacity) => $boaCapacity->declareMaxDailyCapacity(Capacity::limited(30)))
             ->then([]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_clears_a_declared_max_daily_capacity(): void
+    {
+        $this->scenario
+            ->withAggregateId(BoaCapacityId::forEvent(self::EVENT_ID)->toString())
+            ->given([
+                new MaxDailyCapacityDeclared(self::EVENT_ID, Capacity::limited(30)),
+            ])
+            ->when(fn (BoaCapacity $boaCapacity) => $boaCapacity->clearMaxDailyCapacity())
+            ->then([
+                new MaxDailyCapacityCleared(self::EVENT_ID),
+            ]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_records_nothing_when_a_cleared_max_daily_capacity_is_cleared_again(): void
+    {
+        $this->scenario
+            ->withAggregateId(BoaCapacityId::forEvent(self::EVENT_ID)->toString())
+            ->given([
+                new MaxDailyCapacityDeclared(self::EVENT_ID, Capacity::limited(30)),
+                new MaxDailyCapacityCleared(self::EVENT_ID),
+            ])
+            ->when(fn (BoaCapacity $boaCapacity) => $boaCapacity->clearMaxDailyCapacity())
+            ->then([]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_declares_a_max_daily_capacity_again_after_a_clear(): void
+    {
+        $this->scenario
+            ->withAggregateId(BoaCapacityId::forEvent(self::EVENT_ID)->toString())
+            ->given([
+                new MaxDailyCapacityDeclared(self::EVENT_ID, Capacity::limited(30)),
+                new MaxDailyCapacityCleared(self::EVENT_ID),
+            ])
+            ->when(fn (BoaCapacity $boaCapacity) => $boaCapacity->declareMaxDailyCapacity(Capacity::limited(30)))
+            ->then([
+                new MaxDailyCapacityDeclared(self::EVENT_ID, Capacity::limited(30)),
+            ]);
     }
 }

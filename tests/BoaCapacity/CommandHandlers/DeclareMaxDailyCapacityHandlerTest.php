@@ -11,6 +11,7 @@ use Broadway\EventStore\EventStore;
 use CultuurNet\UDB3\BoaCapacity\BoaCapacityId;
 use CultuurNet\UDB3\BoaCapacity\BoaCapacityRepository;
 use CultuurNet\UDB3\BoaCapacity\Commands\DeclareMaxDailyCapacity;
+use CultuurNet\UDB3\BoaCapacity\Events\MaxDailyCapacityCleared;
 use CultuurNet\UDB3\BoaCapacity\Events\MaxDailyCapacityDeclared;
 use CultuurNet\UDB3\Model\ValueObject\Capacity\Capacity;
 
@@ -63,5 +64,22 @@ final class DeclareMaxDailyCapacityHandlerTest extends CommandHandlerScenarioTes
             ])
             ->when(new DeclareMaxDailyCapacity(self::EVENT_ID, Capacity::limited(30)))
             ->then([]);
+    }
+
+    /**
+     * @test
+     */
+    public function it_declares_a_max_daily_capacity_again_after_a_clear(): void
+    {
+        $this->scenario
+            ->withAggregateId(BoaCapacityId::forEvent(self::EVENT_ID)->toString())
+            ->given([
+                new MaxDailyCapacityDeclared(self::EVENT_ID, Capacity::limited(30)),
+                new MaxDailyCapacityCleared(self::EVENT_ID),
+            ])
+            ->when(new DeclareMaxDailyCapacity(self::EVENT_ID, Capacity::limited(30)))
+            ->then([
+                new MaxDailyCapacityDeclared(self::EVENT_ID, Capacity::limited(30)),
+            ]);
     }
 }

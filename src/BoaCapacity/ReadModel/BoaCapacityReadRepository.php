@@ -11,5 +11,7 @@ interface BoaCapacityReadRepository
 {
     public function save(Uuid $eventId, Capacity $maxDailyCapacity): void;
 
+    public function remove(Uuid $eventId): void;
+
     public function find(Uuid $eventId): ?Capacity;
 }

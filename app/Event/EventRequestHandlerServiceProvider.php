@@ -8,6 +8,7 @@ use Broadway\UuidGenerator\Rfc4122\Version4Generator;
 use CultuurNet\UDB3\BoaCapacity\ReadModel\BoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
+use CultuurNet\UDB3\Http\Event\ClearBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteOnlineUrlRequestHandler;
@@ -69,6 +70,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             BoaCapacityEventGuard::class,
             DeclareBoaMaxDailyCapacityRequestHandler::class,
             GetBoaMaxDailyCapacityRequestHandler::class,
+            ClearBoaMaxDailyCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -233,6 +235,14 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
                 $container->get(BoaCapacityReadRepository::class),
                 $container->get('offer_permission_voter'),
                 $container->get(CurrentUser::class)->getId()
+            )
+        );
+
+        $container->addShared(
+            ClearBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new ClearBoaMaxDailyCapacityRequestHandler(
+                $container->get('event_command_bus'),
+                $container->get(BoaCapacityEventGuard::class)
             )
         );
 

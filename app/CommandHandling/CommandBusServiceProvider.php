@@ -57,6 +57,7 @@ use CultuurNet\UDB3\Organizer\CommandHandler\RemoveImageHandler;
 use CultuurNet\UDB3\Organizer\CommandHandler\ImportImagesHandler;
 use League\Container\Argument\Literal\CallableArgument;
 use Broadway\CommandHandling\CommandBus;
+use CultuurNet\UDB3\BoaCapacity\CommandHandlers\ClearMaxDailyCapacityHandler;
 use CultuurNet\UDB3\BoaCapacity\CommandHandlers\DeclareMaxDailyCapacityHandler;
 use CultuurNet\UDB3\Broadway\CommandHandling\Validation\CompositeCommandValidator;
 use CultuurNet\UDB3\Broadway\CommandHandling\Validation\ValidatingCommandBusDecorator;
@@ -286,6 +287,7 @@ final class CommandBusServiceProvider extends AbstractServiceProvider
 
                         // BOA capacity command handlers
                         $commandBus->subscribe($container->get(DeclareMaxDailyCapacityHandler::class));
+                        $commandBus->subscribe($container->get(ClearMaxDailyCapacityHandler::class));
 
                         $commandBus->subscribe($container->get(LabelServiceProvider::COMMAND_HANDLER));
                     }
