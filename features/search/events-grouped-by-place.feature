@@ -104,6 +104,23 @@ Feature: Test the events grouped by place
     And the JSON response at "member/0/eventCount" should be 1
 
   @testIsolation
+  Scenario: An event whose location is also its departure place counts in both counts
+    Given I create a minimal place and save the "url" as "placeUrl"
+    And I keep the value of the JSON response at "url" as "departurePlaceUrl"
+    And I wait for the place with url "%{placeUrl}" to be indexed
+    And I create an event from "events/departure-places/event-with-departure-place.json" and save the "url" as "eventUrl"
+    And I wait for the event with url "%{eventUrl}" to be indexed
+    And I am using the Search API v3 base URL
+    When I send a GET request to "/events/grouped-by-place" with parameters:
+      | disableDefaultFilters | true |
+    Then the response status should be "200"
+    And the JSON response at "totalItems" should be 1
+    And the JSON response at "member/0/@id" should be "%{placeUrl}"
+    And the JSON response at "member/0/eventCount" should be 2
+    And the JSON response at "member/0/locationEventCount" should be 1
+    And the JSON response at "member/0/departureEventCount" should be 1
+
+  @testIsolation
   Scenario: Without matching events there are no places
     Given I am using the Search API v3 base URL
     When I send a GET request to "/events/grouped-by-place" with parameters:
