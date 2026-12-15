@@ -8,6 +8,7 @@ use Broadway\UuidGenerator\Rfc4122\Version4Generator;
 use CultuurNet\UDB3\BoaCapacity\ReadModel\BoaCapacityReadRepository;
 use CultuurNet\UDB3\Container\AbstractServiceProvider;
 use CultuurNet\UDB3\Event\ReadModel\Relations\EventRelationsRepository;
+use CultuurNet\UDB3\Http\Event\ClearBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteOnlineUrlRequestHandler;
@@ -17,7 +18,6 @@ use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
 use CultuurNet\UDB3\Http\Event\BoaCapacityEventGuard;
 use CultuurNet\UDB3\Http\Event\GetBoaMaxDailyCapacityRequestHandler;
-use CultuurNet\UDB3\Http\Event\DeleteBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
@@ -70,7 +70,7 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
             BoaCapacityEventGuard::class,
             DeclareBoaMaxDailyCapacityRequestHandler::class,
             GetBoaMaxDailyCapacityRequestHandler::class,
-            DeleteBoaMaxDailyCapacityRequestHandler::class,
+            ClearBoaMaxDailyCapacityRequestHandler::class,
             DeleteBirthdateRangeRequestHandler::class,
             CopyEventRequestHandler::class,
             UpdateMajorInfoRequestHandler::class,
@@ -239,8 +239,8 @@ final class EventRequestHandlerServiceProvider extends AbstractServiceProvider
         );
 
         $container->addShared(
-            DeleteBoaMaxDailyCapacityRequestHandler::class,
-            fn () => new DeleteBoaMaxDailyCapacityRequestHandler(
+            ClearBoaMaxDailyCapacityRequestHandler::class,
+            fn () => new ClearBoaMaxDailyCapacityRequestHandler(
                 $container->get('event_command_bus'),
                 $container->get(BoaCapacityEventGuard::class)
             )

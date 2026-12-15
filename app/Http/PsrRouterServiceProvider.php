@@ -16,6 +16,7 @@ use CultuurNet\UDB3\Http\Curators\DeleteNewsArticleRequestHandler;
 use CultuurNet\UDB3\Http\Curators\GetNewsArticleRequestHandler;
 use CultuurNet\UDB3\Http\Curators\GetNewsArticlesRequestHandler;
 use CultuurNet\UDB3\Http\Curators\UpdateNewsArticleRequestHandler;
+use CultuurNet\UDB3\Http\Event\ClearBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\CopyEventRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeclareBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\DeleteBirthdateRangeRequestHandler;
@@ -26,7 +27,6 @@ use CultuurNet\UDB3\Http\Event\UpdateAttendanceModeRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateAudienceRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateBirthdateRangeRequestHandler;
 use CultuurNet\UDB3\Http\Event\GetBoaMaxDailyCapacityRequestHandler;
-use CultuurNet\UDB3\Http\Event\DeleteBoaMaxDailyCapacityRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateChildrenOnlyRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateDeparturePlacesRequestHandler;
 use CultuurNet\UDB3\Http\Event\UpdateFaqsRequestHandler;
@@ -548,7 +548,7 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
             $routeGroup->delete('{eventId}/birthdate-range/', DeleteBirthdateRangeRequestHandler::class);
             $routeGroup->get('{eventId}/boa-capacity/max-daily/', GetBoaMaxDailyCapacityRequestHandler::class);
             $routeGroup->put('{eventId}/boa-capacity/max-daily/', DeclareBoaMaxDailyCapacityRequestHandler::class);
-            $routeGroup->delete('{eventId}/boa-capacity/max-daily/', DeleteBoaMaxDailyCapacityRequestHandler::class);
+            $routeGroup->delete('{eventId}/boa-capacity/max-daily/', ClearBoaMaxDailyCapacityRequestHandler::class);
 
             /**
              * Legacy routes that we need to keep for backward compatibility.
