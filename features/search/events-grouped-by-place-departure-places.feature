@@ -78,7 +78,21 @@ Feature: Test the events grouped by place with their departure places
     And the JSON response at "totalItems" should be 2
     And the JSON response at "member" should have 2 entries
     And the JSON response at "member/0/@id" should be "%{firstLocationUrl}"
+    And the JSON response at "member/0/eventCount" should be 2
     And the JSON response at "member/1/@id" should be "%{secondLocationUrl}"
+    And the JSON response at "member/1/eventCount" should be 1
+
+  @testIsolation
+  Scenario: The distance filter leaves out the places outside the distance
+    When I send a GET request to "/events/grouped-by-place" with parameters:
+      | coordinates           | 50.88,4.70 |
+      | distance              | 5km        |
+      | disableDefaultFilters | true       |
+    Then the response status should be "200"
+    And the JSON response at "totalItems" should be 1
+    And the JSON response at "member" should have 1 entry
+    And the JSON response at "member/0/@id" should be "%{departurePlaceUrl}"
+    And the JSON response at "member/0/departureEventCount" should be 3
 
   @testIsolation
   Scenario: Several geo filters have to match the same place
@@ -98,4 +112,16 @@ Feature: Test the events grouped by place with their departure places
     Then the response status should be "200"
     And the JSON response at "totalItems" should be 3
     And the JSON response at "member/0/@id" should be "%{departurePlaceUrl}"
+    And the JSON response at "member/0/locationEventCount" should be 0
     And the JSON response at "member/0/departureEventCount" should be 3
+    And the JSON response at "member/1/@id" should be "%{firstLocationUrl}"
+    And the JSON response at "member/2/@id" should be "%{secondLocationUrl}"
+
+  @testIsolation
+  Scenario: The postal code of a departure place doesn't match its events
+    When I send a GET request to "/events/grouped-by-place" with parameters:
+      | postalCode            | 3000 |
+      | disableDefaultFilters | true |
+    Then the response status should be "200"
+    And the JSON response at "totalItems" should be 0
+    And the JSON response at "member" should have 0 entries
