@@ -21,7 +21,7 @@ Feature: Test the events grouped by place with their departure places
     And I am using the Search API v3 base URL
 
   @testIsolation
-  Scenario: An event also counts for its departure place, and the places are sorted on the sum of both counts
+  Scenario: An event also counts for its departure place, and the places are sorted on their number of events
     When I send a GET request to "/events/grouped-by-place" with parameters:
       | disableDefaultFilters | true |
     Then the response status should be "200"
