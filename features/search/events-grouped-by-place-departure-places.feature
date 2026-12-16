@@ -9,11 +9,11 @@ Feature: Test the events grouped by place with their departure places
     And I create a place from "places/place-het-depot.json" and save the "url" as "departurePlaceUrl"
     And I wait for the place with url "%{departurePlaceUrl}" to be indexed
     And I create a minimal place and save the "url" as "placeUrl"
-    And I keep the value of the JSON response at "url" as "firstCampUrl"
+    And I keep the value of the JSON response at "url" as "firstLocationUrl"
     And I create an event from "events/departure-places/event-with-departure-place.json" and save the "url" as "eventUrl1"
     And I create an event from "events/departure-places/event-with-departure-place.json" and save the "url" as "eventUrl2"
     And I create a minimal place and save the "url" as "placeUrl"
-    And I keep the value of the JSON response at "url" as "secondCampUrl"
+    And I keep the value of the JSON response at "url" as "secondLocationUrl"
     And I create an event from "events/departure-places/event-with-departure-place.json" and save the "url" as "eventUrl3"
     And I wait for the event with url "%{eventUrl1}" to be indexed
     And I wait for the event with url "%{eventUrl2}" to be indexed
@@ -34,11 +34,11 @@ Feature: Test the events grouped by place with their departure places
     And the JSON response at "member/0/eventCount" should be 3
     And the JSON response at "member/0/locationEventCount" should be 0
     And the JSON response at "member/0/departureEventCount" should be 3
-    And the JSON response at "member/1/@id" should be "%{firstCampUrl}"
+    And the JSON response at "member/1/@id" should be "%{firstLocationUrl}"
     And the JSON response at "member/1/eventCount" should be 2
     And the JSON response at "member/1/locationEventCount" should be 2
     And the JSON response at "member/1/departureEventCount" should be 0
-    And the JSON response at "member/2/@id" should be "%{secondCampUrl}"
+    And the JSON response at "member/2/@id" should be "%{secondLocationUrl}"
     And the JSON response at "member/2/eventCount" should be 1
     And the JSON response at "member/2/locationEventCount" should be 1
     And the JSON response at "member/2/departureEventCount" should be 0
@@ -64,9 +64,9 @@ Feature: Test the events grouped by place with their departure places
     Then the response status should be "200"
     And the JSON response at "totalItems" should be 2
     And the JSON response at "member" should have 2 entries
-    And the JSON response at "member/0/@id" should be "%{firstCampUrl}"
+    And the JSON response at "member/0/@id" should be "%{firstLocationUrl}"
     And the JSON response at "member/0/eventCount" should be 2
-    And the JSON response at "member/1/@id" should be "%{secondCampUrl}"
+    And the JSON response at "member/1/@id" should be "%{secondLocationUrl}"
     And the JSON response at "member/1/eventCount" should be 1
 
   @testIsolation
@@ -77,8 +77,8 @@ Feature: Test the events grouped by place with their departure places
     Then the response status should be "200"
     And the JSON response at "totalItems" should be 2
     And the JSON response at "member" should have 2 entries
-    And the JSON response at "member/0/@id" should be "%{firstCampUrl}"
-    And the JSON response at "member/1/@id" should be "%{secondCampUrl}"
+    And the JSON response at "member/0/@id" should be "%{firstLocationUrl}"
+    And the JSON response at "member/1/@id" should be "%{secondLocationUrl}"
 
   @testIsolation
   Scenario: Several geo filters have to match the same place
