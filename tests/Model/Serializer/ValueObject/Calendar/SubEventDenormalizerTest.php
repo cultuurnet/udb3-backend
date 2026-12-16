@@ -6,7 +6,11 @@ namespace CultuurNet\UDB3\Model\Serializer\ValueObject\Calendar;
 
 use CultuurNet\UDB3\Model\ValueObject\Calendar\SubEvent;
 use CultuurNet\UDB3\Model\ValueObject\Calendar\SubEventBookingInfo;
+use CultuurNet\UDB3\Model\ValueObject\Translation\Language;
+use CultuurNet\UDB3\Model\ValueObject\Web\DefaultUrlLabel;
+use CultuurNet\UDB3\Model\ValueObject\Web\TranslatedWebsiteLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\Url;
+use CultuurNet\UDB3\Model\ValueObject\Web\WebsiteLabel;
 use PHPUnit\Framework\TestCase;
 
 final class SubEventDenormalizerTest extends TestCase
@@ -125,6 +129,50 @@ final class SubEventDenormalizerTest extends TestCase
         );
 
         $this->assertEquals(new SubEventBookingInfo(new Url('https://www.example.com/reserve')), $subEvent->getBookingInfo());
+    }
+
+    /**
+     * @test
+     */
+    public function it_denormalizes_the_url_label_of_the_booking_info(): void
+    {
+        $subEvent = $this->denormalizer->denormalize(
+            [
+                'startDate' => '2026-07-01T09:00:00+02:00',
+                'endDate' => '2026-07-05T17:00:00+02:00',
+                'bookingInfo' => [
+                    'url' => 'https://www.example.com/reserve',
+                    'urlLabel' => ['nl' => 'Koop tickets', 'en' => 'Buy tickets'],
+                ],
+            ],
+            SubEvent::class
+        );
+
+        $this->assertEquals(
+            new SubEventBookingInfo(
+                new Url('https://www.example.com/reserve'),
+                (new TranslatedWebsiteLabel(new Language('nl'), new WebsiteLabel('Koop tickets')))
+                    ->withTranslation(new Language('en'), new WebsiteLabel('Buy tickets'))
+            ),
+            $subEvent->getBookingInfo()
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function it_uses_the_default_url_label_when_the_booking_info_has_none(): void
+    {
+        $subEvent = $this->denormalizer->denormalize(
+            [
+                'startDate' => '2026-07-01T09:00:00+02:00',
+                'endDate' => '2026-07-05T17:00:00+02:00',
+                'bookingInfo' => ['url' => 'https://www.example.com/reserve'],
+            ],
+            SubEvent::class
+        );
+
+        $this->assertEquals(DefaultUrlLabel::create(), $subEvent->getBookingInfo()->getUrlLabel());
     }
 
     /**

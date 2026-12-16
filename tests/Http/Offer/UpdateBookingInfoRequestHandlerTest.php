@@ -17,6 +17,7 @@ use CultuurNet\UDB3\Model\ValueObject\Contact\BookingDateRange;
 use CultuurNet\UDB3\Model\ValueObject\Contact\BookingInfo;
 use CultuurNet\UDB3\Model\ValueObject\Contact\TelephoneNumber;
 use CultuurNet\UDB3\Model\ValueObject\Translation\Language;
+use CultuurNet\UDB3\Model\ValueObject\Web\DefaultUrlLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\EmailAddress;
 use CultuurNet\UDB3\Model\ValueObject\Web\TranslatedWebsiteLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\Url;
@@ -170,6 +171,30 @@ final class UpdateBookingInfoRequestHandlerTest extends TestCase
 
     /**
      * @test
+     */
+    public function it_uses_the_default_url_label_when_a_url_has_none(): void
+    {
+        $updateBookingInfoRequest = $this->psr7RequestBuilder
+            ->withRouteParameter('offerType', 'events')
+            ->withRouteParameter('offerId', self::OFFER_ID)
+            ->withJsonBodyFromArray(['url' => 'https://www.publiq.be/'])
+            ->build('PUT');
+
+        $this->updateBookingInfoRequestHandler->handle($updateBookingInfoRequest);
+
+        $this->assertEquals(
+            [
+                new EventUpdateBookingInfo(
+                    self::OFFER_ID,
+                    new BookingInfo(new WebsiteLink(new Url('https://www.publiq.be/'), DefaultUrlLabel::create()))
+                ),
+            ],
+            $this->commandBus->getRecordedCommands()
+        );
+    }
+
+    /**
+     * @test
      * @dataProvider provideApiProblemTestData
      */
     public function it_throws_an_api_problem_when_invalid_data(array $input, array $schemaErrors): void
@@ -202,18 +227,6 @@ final class UpdateBookingInfoRequestHandlerTest extends TestCase
                 new SchemaError(
                     '/availabilityEnds',
                     'availabilityEnds should not be before availabilityStarts'
-                ),
-            ],
-        ];
-
-        yield 'url without urlLabel' => [
-            'input' => [
-                'url' => 'https://www.publiq.be/',
-            ],
-            'schemaErrors' => [
-                new SchemaError(
-                    '/',
-                    '\'urlLabel\' property is required by \'url\' property'
                 ),
             ],
         ];

@@ -46,6 +46,29 @@ Feature: Test place bookingInfo property
     }
     """
 
+  Scenario: Update place booking info with url but without urlLabel gives the default urlLabel
+    When I set the JSON request payload to:
+    """
+    {
+      "url": "https://www.domain.be/reservations/eventname"
+    }
+    """
+    And I send a PUT request to "%{placeUrl}/booking-info"
+    Then the response status should be "204"
+    When I get the place at "%{placeUrl}"
+    And the JSON response at "bookingInfo" should be:
+    """
+    {
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
+    }
+    """
+
   Scenario: Update place booking info via legacy endpoint
     When I set the JSON request payload to:
     """
