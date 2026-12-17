@@ -130,15 +130,6 @@ final class RestUiTPASClient implements UiTPASClient
         }
     }
 
-    public function eventHasTicketSales(string $eventId): bool
-    {
-        // UiTPAS used to require that the distribution keys of an event could no longer be changed once
-        // it had at least one ticket sale, and has since relaxed that requirement. So there is nothing
-        // left to check and no reason to call UiTPAS for it. The method stays on the interface until the
-        // legacy XML client is removed, since that one still answers from the old endpoint.
-        return false;
-    }
-
     /**
      * @return array<int, array<string, mixed>>
      */
