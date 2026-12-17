@@ -89,9 +89,12 @@ Feature: Test the location suggestions for search on route
       | coordinates | <coordinates> |
     Then the response status should be "404"
 
-    Examples:
+    Scenarios: Only a latitude
       | coordinates |
       | 50.8896     |
+
+    Scenarios: A latitude above 90
+      | coordinates |
       | 91,4.7202   |
 
   Scenario: Without a number no house numbers are suggested
