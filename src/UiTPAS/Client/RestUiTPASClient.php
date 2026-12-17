@@ -125,8 +125,8 @@ final class RestUiTPASClient implements UiTPASClient
             $this->putEventCardSystems($eventId, $cardSystems);
         } catch (ApiProblem $apiProblem) {
             // The legacy XML endpoint answered 200 for an event it did not know on this route, while the
-            // single card system routes answered 404. Keep that inconsistency so flipping
-            // uitpas.rest_api.enabled does not change the API for consumers.
+            // single card system routes answered 404. That inconsistency is kept, so the API did not change
+            // for consumers when we moved to the REST API.
         }
     }
 
