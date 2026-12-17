@@ -111,7 +111,7 @@ final class ApiProblemFactory
 
             case $e instanceof CultureFeed_Exception:
             case $e instanceof CultureFeed_HttpException:
-                return self::convertCultureFeedExceptionToApiProblem($e, $routeParameters);
+                return self::convertCultureFeedExceptionToApiProblem($e);
 
             case $e instanceof MissingValueException:
             case $e instanceof JsonException:
@@ -168,33 +168,9 @@ final class ApiProblemFactory
         return self::convertToDefaultApiProblem($e);
     }
 
-    private static function convertCultureFeedExceptionToApiProblem(
-        Throwable $e,
-        ?RouteParameters $routeParameters = null
-    ): ApiProblem {
+    private static function convertCultureFeedExceptionToApiProblem(Throwable $e): ApiProblem
+    {
         $title = self::sanitizeCultureFeedErrorMessage($e->getMessage());
-
-        if (strpos($title, 'event is not known in uitpas') !== false) {
-            $message = 'Event not found in UiTPAS. Are you sure it is an UiTPAS event?';
-            if ($routeParameters && $routeParameters->hasEventId()) {
-                $message = sprintf(
-                    'Event with id \'%s\' was not found in UiTPAS. Are you sure it is an UiTPAS event?',
-                    $routeParameters->getEventId()
-                );
-            }
-            return ApiProblem::urlNotFound($message);
-        }
-
-        if (strpos($title, 'Unknown organiser cdbid') !== false) {
-            $message = 'Organizer not found in UiTPAS. Are you sure it is an UiTPAS organizer?';
-            if ($routeParameters && $routeParameters->hasOrganizerId()) {
-                $message = sprintf(
-                    'Organizer with id \'%s\' was not found in UiTPAS. Are you sure it is an UiTPAS organizer?',
-                    $routeParameters->getOrganizerId()
-                );
-            }
-            return ApiProblem::urlNotFound($message);
-        }
 
         // In some cases the UiTPAS servers return a 404 error with an HTML page. In this case we treat it as UiTPAS
         // being down and return a Bad Gateway error, because the response is caused by the UiTPAS web server not
@@ -211,11 +187,9 @@ final class ApiProblemFactory
     }
 
     /**
-     * Remove "URL CALLED" and everything after it.
-     * E.g. "event is not known in uitpas URL CALLED: https://acc.uitid.be/uitid/rest/uitpas/cultureevent/..."
-     * becomes "event is not known in uitpas ".
-     * The trailing space could easily be removed but it's there for backward compatibility with systems that might have
-     * implemented a comparison on the error message when this was introduced in udb3-uitpas-service in the past.
+     * Remove "URL CALLED" and everything after it, so the called URL with its OAuth parameters does not end up in
+     * the error. E.g. "The reponse for the HTTP request was not 200. URL CALLED: https://..." becomes
+     * "The reponse for the HTTP request was not 200. ".
      */
     private static function sanitizeCultureFeedErrorMessage(string $errorMessage): string
     {
