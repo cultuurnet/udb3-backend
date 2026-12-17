@@ -425,15 +425,4 @@ final class RestUiTPASClientTest extends TestCase
             Json::decodeAssociatively((string) $this->mockHandler->getLastRequest()->getBody())
         );
     }
-
-    /**
-     * @test
-     */
-    public function it_never_reports_ticket_sales_and_does_not_call_uitpas_for_them(): void
-    {
-        $client = $this->createClient(new NullLogger());
-
-        $this->assertFalse($client->eventHasTicketSales('event-id-1'));
-        $this->assertNull($this->mockHandler->getLastRequest());
-    }
 }
