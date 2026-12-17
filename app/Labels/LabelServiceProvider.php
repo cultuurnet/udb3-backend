@@ -346,7 +346,8 @@ final class LabelServiceProvider extends AbstractServiceProvider
                 return LoggerFactory::create(
                     $container,
                     LoggerName::forService('labels'),
-                    [new StreamHandler('php://stdout')]
+                    // With LOG_TO_STDOUT the default handler already writes to stdout
+                    getenv('LOG_TO_STDOUT') ? [] : [new StreamHandler('php://stdout')]
                 );
             }
         );
