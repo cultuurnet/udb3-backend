@@ -67,6 +67,33 @@ Feature: Test the location suggestions for search on route
       | 30                       | Kessel-Lo (3010)                         |
       | 300                      | Leuven (3000)                            |
 
+  Scenario Outline: The first suggestion for what a user types near a location
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q           | <typed>       |
+      | coordinates | <coordinates> |
+    Then the response status should be "200"
+    And the JSON response at "member/0/label" should be "<first suggestion>"
+
+    Scenarios: Of streets with the same name, the one closest to the user comes first, even when a street further away has more addresses
+      | typed          | coordinates    | first suggestion            |
+      | lentedreef     | 50.8896,4.7202 | Lentedreef, 3010 Kessel-Lo  |
+      | kerkstraat     | 51.2005,3.8097 | Kerkstraat, 9060 Zelzate    |
+
+    Scenarios: A street named exactly what is typed still comes before a closer street that only starts with it
+      | typed          | coordinates    | first suggestion            |
+      | bisschoppenhof | 51.2194,4.4025 | Bisschoppenhof, 3150 Haacht |
+
+  Scenario Outline: Coordinates that are not a single lat,lon value are refused
+    When I send a GET request to "/location-suggestions" with parameters:
+      | q           | lentedreef    |
+      | coordinates | <coordinates> |
+    Then the response status should be "404"
+
+    Examples:
+      | coordinates |
+      | 50.8896     |
+      | 91,4.7202   |
+
   Scenario: Without a number no house numbers are suggested
     When I send a GET request to "/location-suggestions" with parameters:
       | q | lentedreef |
