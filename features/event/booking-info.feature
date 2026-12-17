@@ -74,7 +74,7 @@ Feature: Test the UDB3 events API
     }
     """
 
-  Scenario: Update bookingInfo with url but missing urlLabel
+  Scenario: Update bookingInfo with url but without urlLabel gives the default urlLabel
     Given I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl"
     And I set the JSON request payload to:
     """
@@ -83,19 +83,18 @@ Feature: Test the UDB3 events API
     }
     """
     When I send a PUT request to "%{eventUrl}/booking-info"
-    Then the response status should be "400"
-    And the JSON response should be:
+    Then the response status should be "204"
+    And I get the event at "%{eventUrl}"
+    And the JSON response at "bookingInfo" should be:
     """
     {
-      "type":"https://api.publiq.be/probs/body/invalid-data",
-      "title":"Invalid body data",
-      "status":400,
-      "schemaErrors": [
-        {
-          "jsonPointer":"/",
-          "error":"'urlLabel' property is required by 'url' property"
-        }
-      ]
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
     }
     """
 
