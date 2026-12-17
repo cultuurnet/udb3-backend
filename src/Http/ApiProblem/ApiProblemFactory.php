@@ -20,7 +20,6 @@ use CultuurNet\UDB3\Media\MediaObjectNotFoundException;
 use CultuurNet\UDB3\Model\ValueObject\String\Behaviour\Exception\StringIsInvalid;
 use CultuurNet\UDB3\ReadModel\DocumentDoesNotExist;
 use CultuurNet\UDB3\Security\CommandAuthorizationException;
-use CultuurNet\UDB3\UiTPAS\Validation\ChangeNotAllowedByTicketSales;
 use Error;
 use Exception;
 use JsonException;
@@ -115,7 +114,6 @@ final class ApiProblemFactory
                 return self::convertCultureFeedExceptionToApiProblem($e, $routeParameters);
 
             case $e instanceof MissingValueException:
-            case $e instanceof ChangeNotAllowedByTicketSales:
             case $e instanceof JsonException:
             case $e instanceof FormatterException:
             case $e instanceof EventCannotBeAddedToProduction:
@@ -196,11 +194,6 @@ final class ApiProblemFactory
                 );
             }
             return ApiProblem::urlNotFound($message);
-        }
-
-        if (strpos($title, 'event already has ticketsales') !== false) {
-            $eventId = $routeParameters && $routeParameters->hasEventId() ? $routeParameters->getEventId() : null;
-            return ApiProblem::eventHasUitpasTicketSales($eventId);
         }
 
         // In some cases the UiTPAS servers return a 404 error with an HTML page. In this case we treat it as UiTPAS
