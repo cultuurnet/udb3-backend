@@ -167,7 +167,6 @@ use CultuurNet\UDB3\Mailinglist\SubscribeUserToMailinglistRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\AddCardSystemToEventRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\DeleteCardSystemFromEventRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\GetCardSystemsFromEventRequestHandler;
-use CultuurNet\UDB3\UiTPASService\Controller\GetCardSystemsFromOrganizerRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\GetUiTPASDetailRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\GetUiTPASLabelsRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\SetCardSystemsOnEventRequestHandler;
@@ -239,8 +238,6 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
                 $this->bindUiTPASEvents($router);
 
                 $this->bindUiTPASLabels($router);
-
-                $this->bindUiTPASOrganizers($router);
 
                 $this->bindMailinglist($router);
 
@@ -634,13 +631,6 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
     {
         $router->group('uitpas/labels', function (RouteGroup $routeGroup): void {
             $routeGroup->get('', GetUiTPASLabelsRequestHandler::class);
-        });
-    }
-
-    private function bindUiTPASOrganizers(Router $router): void
-    {
-        $router->group('uitpas/organizers', function (RouteGroup $routeGroup): void {
-            $routeGroup->get('{organizerId}/card-systems/', GetCardSystemsFromOrganizerRequestHandler::class);
         });
     }
 
