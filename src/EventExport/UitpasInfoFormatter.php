@@ -19,12 +19,6 @@ class UitpasInfoFormatter
 
     public function format(EventInfo $uitpasInfo): array
     {
-        // Format prices.
-        $prices = $uitpasInfo->getPrices();
-        foreach ($prices as &$price) {
-            $price['price'] = $this->priceFormatter->format((float) $price['price']);
-        }
-
         // Format advantage labels. Start from a list of all known
         // advantage labels, and filter out the ones that don't apply.
         // Otherwise the order could get mixed up.
@@ -40,9 +34,7 @@ class UitpasInfoFormatter
         }
         $advantages = array_values($advantageLabels);
 
-        // Add all uitpas info to the event.
         return [
-            'prices' => $prices,
             'advantages' => $advantages,
             'promotions' => $uitpasInfo->getPromotions(),
         ];

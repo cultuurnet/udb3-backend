@@ -15,6 +15,7 @@ use CultuurNet\UDB3\Json;
 use CultuurNet\UDB3\SampleFiles;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 class HTMLEventFormatterTest extends TestCase
 {
@@ -461,8 +462,10 @@ class HTMLEventFormatterTest extends TestCase
 
         $uitpas->expects($this->once())
             ->method('getEventInfo')
-            ->with('d1f0e71d-a9a8-4069-81fb-530134502c58')
-            ->willReturn(new EventInfo([], $advantages, ['Gratis koffie (1 pt)']));
+            ->with($this->callback(
+                fn (stdClass $event): bool => $event->{'@id'} === 'http://culudb-silex.dev:8080/event/d1f0e71d-a9a8-4069-81fb-530134502c58'
+            ))
+            ->willReturn(new EventInfo($advantages, ['Gratis koffie (1 pt)']));
 
         $eventFormatter = new HTMLEventFormatter($uitpas);
 
@@ -555,7 +558,7 @@ class HTMLEventFormatterTest extends TestCase
         ];
 
         $uitpas = $this->createMock(EventInfoServiceInterface::class);
-        $uitpas->method('getEventInfo')->willReturn(new EventInfo([], [], []));
+        $uitpas->method('getEventInfo')->willReturn(new EventInfo([], []));
 
         $formattedEvent = (new HTMLEventFormatter($uitpas))->formatEvent(
             'd1f0e71d-a9a8-4069-81fb-530134502c58',
