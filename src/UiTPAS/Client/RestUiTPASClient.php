@@ -8,15 +8,19 @@ use CultuurNet\UDB3\Http\ApiProblem\ApiProblem;
 use CultuurNet\UDB3\Json;
 use CultuurNet\UDB3\UiTPAS\CardSystem\CardSystem;
 use CultuurNet\UDB3\UiTPAS\CardSystem\DistributionKey;
+use CultuurNet\UDB3\UiTPAS\Reward\Reward;
 use CultuurNet\UDB3\UiTPAS\ValueObject\Id;
 use CultuurNet\UDB3\User\ManagementToken\ManagementTokenProvider;
 use GuzzleHttp\Psr7\Request;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 final class RestUiTPASClient implements UiTPASClient
 {
+    private const REWARDS_LIMIT = 2;
+
     public function __construct(
         private readonly ClientInterface $client,
         private readonly ManagementTokenProvider $tokenProvider,
@@ -130,6 +134,56 @@ final class RestUiTPASClient implements UiTPASClient
         }
     }
 
+    public function getEventCheckinPoints(string $eventId): ?int
+    {
+        $response = $this->client->sendRequest(
+            $this->authenticatedRequest('GET', 'events/' . $eventId . '/settings')
+        );
+
+        // UiTPAS answers 403 instead of 404 for an event it does not know, since it cannot check the permission
+        // on the organizer of an unknown event. Both mean there are no points to earn for this event.
+        if (in_array($response->getStatusCode(), [403, 404], true)) {
+            return null;
+        }
+
+        if ($response->getStatusCode() !== 200) {
+            throw $this->unexpectedStatus($response, 'event settings', ['event_id' => $eventId]);
+        }
+
+        $checkinPoints = Json::decodeAssociatively($response->getBody()->getContents())['checkinPoints'] ?? null;
+
+        return $checkinPoints === null ? null : (int) $checkinPoints;
+    }
+
+    public function getOrganizerRewards(string $organizerId): array
+    {
+        // The organizer filter is case-sensitive, so pass the id exactly as UiTdatabank has it.
+        // Type and subset are the defaults of UiTPAS, made explicit: points rewards that are published and
+        // can be redeemed now, so no expired or welcome rewards. Sort on the most redeemed ones first.
+        $query = http_build_query([
+            'organizerId' => $organizerId,
+            'type' => 'POINTS',
+            'subset' => 'ENDUSERS',
+            'sort' => '-redeemCount',
+            'limit' => self::REWARDS_LIMIT,
+        ]);
+
+        $response = $this->client->sendRequest(
+            $this->authenticatedRequest('GET', 'rewards?' . $query)
+        );
+
+        if ($response->getStatusCode() !== 200) {
+            throw $this->unexpectedStatus($response, 'rewards', ['organizer_id' => $organizerId]);
+        }
+
+        $data = Json::decodeAssociatively($response->getBody()->getContents());
+
+        return array_map(
+            static fn (array $reward): Reward => new Reward($reward['title'], (int) $reward['points']),
+            $data['member'] ?? []
+        );
+    }
+
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -146,19 +200,27 @@ final class RestUiTPASClient implements UiTPASClient
 
         // Throw on other errors so we never overwrite the real list with an empty one.
         if ($response->getStatusCode() !== 200) {
-            $body = $response->getBody()->getContents();
-            $this->logger->error('UiTPAS REST API returned non-200 status code for event card systems', [
-                'event_id' => $eventId,
-                'status_code' => $response->getStatusCode(),
-                'body' => $body,
-            ]);
-            throw new RuntimeException(
-                'UiTPAS REST API returned status code ' . $response->getStatusCode()
-                . ' for event card systems: ' . $body
-            );
+            throw $this->unexpectedStatus($response, 'event card systems', ['event_id' => $eventId]);
         }
 
         return Json::decodeAssociatively($response->getBody()->getContents());
+    }
+
+    /**
+     * @param array<string, string> $context
+     */
+    private function unexpectedStatus(ResponseInterface $response, string $resource, array $context): RuntimeException
+    {
+        $body = $response->getBody()->getContents();
+
+        $this->logger->error('UiTPAS REST API returned non-200 status code for ' . $resource, $context + [
+            'status_code' => $response->getStatusCode(),
+            'body' => $body,
+        ]);
+
+        return new RuntimeException(
+            'UiTPAS REST API returned status code ' . $response->getStatusCode() . ' for ' . $resource . ': ' . $body
+        );
     }
 
     /**
