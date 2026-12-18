@@ -425,4 +425,75 @@ final class RestUiTPASClientTest extends TestCase
             Json::decodeAssociatively((string) $this->mockHandler->getLastRequest()->getBody())
         );
     }
+
+    /**
+     * @test
+     */
+    public function it_returns_the_checkin_points_of_an_event(): void
+    {
+        $client = $this->createClient(new NullLogger());
+        $this->mockHandler->append(
+            new Response(200, [], Json::encode(['id' => 'event-id-1', 'checkinPoints' => 3]))
+        );
+
+        $this->assertSame(3, $client->getEventCheckinPoints('event-id-1'));
+
+        $request = $this->mockHandler->getLastRequest();
+        $this->assertEquals('GET', $request->getMethod());
+        $this->assertEquals(
+            'https://uitpas-test.publiq.be/events/event-id-1/settings',
+            (string) $request->getUri()
+        );
+        $this->assertEquals('Bearer token-abc', $request->getHeaderLine('Authorization'));
+    }
+
+    /**
+     * @test
+     * @dataProvider unknownEventStatusCodes
+     */
+    public function it_returns_no_checkin_points_for_an_event_uitpas_does_not_know(int $statusCode): void
+    {
+        $client = $this->createClient(new NullLogger());
+        $this->mockHandler->append(new Response($statusCode, [], ''));
+
+        $this->assertNull($client->getEventCheckinPoints('unknown-event'));
+    }
+
+    public static function unknownEventStatusCodes(): array
+    {
+        return [
+            'not found' => [404],
+            'forbidden' => [403],
+        ];
+    }
+
+    /**
+     * @test
+     */
+    public function it_returns_no_checkin_points_when_uitpas_leaves_them_out(): void
+    {
+        $client = $this->createClient(new NullLogger());
+        $this->mockHandler->append(new Response(200, [], Json::encode(['id' => 'event-id-1'])));
+
+        $this->assertNull($client->getEventCheckinPoints('event-id-1'));
+    }
+
+    /**
+     * @test
+     */
+    public function it_logs_and_throws_when_reading_the_event_settings_fails(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error')->with(
+            'UiTPAS REST API returned non-200 status code for event settings',
+            ['event_id' => 'event-id-1', 'status_code' => 500, 'body' => 'boom']
+        );
+
+        $client = $this->createClient($logger);
+        $this->mockHandler->append(new Response(500, [], 'boom'));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('UiTPAS REST API returned status code 500 for event settings: boom');
+        $client->getEventCheckinPoints('event-id-1');
+    }
 }

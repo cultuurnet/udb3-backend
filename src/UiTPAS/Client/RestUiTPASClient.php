@@ -131,6 +131,27 @@ final class RestUiTPASClient implements UiTPASClient
         }
     }
 
+    public function getEventCheckinPoints(string $eventId): ?int
+    {
+        $response = $this->client->sendRequest(
+            $this->authenticatedRequest('GET', 'events/' . $eventId . '/settings')
+        );
+
+        // UiTPAS answers 403 instead of 404 for an event it does not know, since it cannot check the permission
+        // on the organizer of an unknown event. Both mean there are no points to earn for this event.
+        if (in_array($response->getStatusCode(), [403, 404], true)) {
+            return null;
+        }
+
+        if ($response->getStatusCode() !== 200) {
+            throw $this->unexpectedStatus($response, 'event settings', ['event_id' => $eventId]);
+        }
+
+        $checkinPoints = Json::decodeAssociatively($response->getBody()->getContents())['checkinPoints'] ?? null;
+
+        return $checkinPoints === null ? null : (int) $checkinPoints;
+    }
+
     /**
      * @return array<int, array<string, mixed>>
      */

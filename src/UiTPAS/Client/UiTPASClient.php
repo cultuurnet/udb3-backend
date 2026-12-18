@@ -21,4 +21,9 @@ interface UiTPASClient
      * @param int[] $cardSystemIds
      */
     public function setCardSystemsForEvent(string $eventId, array $cardSystemIds): void;
+
+    /**
+     * The points a passholder earns with a checkin, or null when UiTPAS does not know the event.
+     */
+    public function getEventCheckinPoints(string $eventId): ?int;
 }
