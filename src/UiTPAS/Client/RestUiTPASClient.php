@@ -12,6 +12,7 @@ use CultuurNet\UDB3\UiTPAS\ValueObject\Id;
 use CultuurNet\UDB3\User\ManagementToken\ManagementTokenProvider;
 use GuzzleHttp\Psr7\Request;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -146,19 +147,27 @@ final class RestUiTPASClient implements UiTPASClient
 
         // Throw on other errors so we never overwrite the real list with an empty one.
         if ($response->getStatusCode() !== 200) {
-            $body = $response->getBody()->getContents();
-            $this->logger->error('UiTPAS REST API returned non-200 status code for event card systems', [
-                'event_id' => $eventId,
-                'status_code' => $response->getStatusCode(),
-                'body' => $body,
-            ]);
-            throw new RuntimeException(
-                'UiTPAS REST API returned status code ' . $response->getStatusCode()
-                . ' for event card systems: ' . $body
-            );
+            throw $this->unexpectedStatus($response, 'event card systems', ['event_id' => $eventId]);
         }
 
         return Json::decodeAssociatively($response->getBody()->getContents());
+    }
+
+    /**
+     * @param array<string, string> $context
+     */
+    private function unexpectedStatus(ResponseInterface $response, string $resource, array $context): RuntimeException
+    {
+        $body = $response->getBody()->getContents();
+
+        $this->logger->error('UiTPAS REST API returned non-200 status code for ' . $resource, $context + [
+            'status_code' => $response->getStatusCode(),
+            'body' => $body,
+        ]);
+
+        return new RuntimeException(
+            'UiTPAS REST API returned status code ' . $response->getStatusCode() . ' for ' . $resource . ': ' . $body
+        );
     }
 
     /**
