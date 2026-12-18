@@ -12,17 +12,11 @@ class EventAdvantage extends Enum
     {
         return [
             'POINT_COLLECTING',
-            'KANSENTARIEF',
         ];
     }
 
     public static function pointCollecting(): EventAdvantage
     {
         return new EventAdvantage('POINT_COLLECTING');
-    }
-
-    public static function kansenTarief(): EventAdvantage
-    {
-        return new EventAdvantage('KANSENTARIEF');
     }
 }
