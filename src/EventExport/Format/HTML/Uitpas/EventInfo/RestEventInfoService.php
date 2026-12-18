@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo;
 
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
 use CultuurNet\UDB3\UiTPAS\Client\UiTPASClient;
 use CultuurNet\UDB3\UiTPAS\Reward\Reward;
 use Psr\Log\LoggerInterface;
@@ -37,18 +36,18 @@ final class RestEventInfoService implements EventInfoServiceInterface
             $this->logger->warning('Could not read the UiTPAS checkin points of event ' . $eventId, [
                 'exception' => $exception,
             ]);
-            return new EventInfo([], []);
+            return new EventInfo(pointCollecting: false, promotions: []);
         }
 
         // The export only shows the promotions together with the points, so skip them for an event without points.
         if ($checkinPoints === null || $checkinPoints <= 0) {
-            return new EventInfo([], []);
+            return new EventInfo(pointCollecting: false, promotions: []);
         }
 
         $organizerIri = $event->organizer->{'@id'} ?? null;
         $promotions = is_string($organizerIri) ? $this->getPromotions(self::idFromIri($organizerIri)) : [];
 
-        return new EventInfo([EventAdvantage::pointCollecting()], $promotions);
+        return new EventInfo(pointCollecting: true, promotions: $promotions);
     }
 
     /**

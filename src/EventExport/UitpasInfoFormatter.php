@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\EventExport;
 
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
 use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\EventInfo;
 use stdClass;
 
@@ -19,22 +18,8 @@ class UitpasInfoFormatter
 
     public function format(EventInfo $uitpasInfo): array
     {
-        // Format advantage labels. Start from a list of all known
-        // advantage labels, and filter out the ones that don't apply.
-        // Otherwise the order could get mixed up.
-        $advantages = $uitpasInfo->getAdvantages();
-        $advantageLabels = [
-            EventAdvantage::pointCollecting()->toString() => 'Spaar punten',
-        ];
-        foreach ($advantageLabels as $advantage => $advantageLabel) {
-            if (!in_array(new EventAdvantage($advantage), $advantages)) {
-                unset($advantageLabels[$advantage]);
-            }
-        }
-        $advantages = array_values($advantageLabels);
-
         return [
-            'advantages' => $advantages,
+            'advantages' => $uitpasInfo->isPointCollecting() ? ['Spaar punten'] : [],
             'promotions' => $uitpasInfo->getPromotions(),
         ];
     }

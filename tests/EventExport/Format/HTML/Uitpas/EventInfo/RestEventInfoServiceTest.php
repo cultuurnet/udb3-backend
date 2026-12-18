@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo;
 
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
 use CultuurNet\UDB3\UiTPAS\Client\UiTPASClient;
 use CultuurNet\UDB3\UiTPAS\Reward\Reward;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -53,8 +52,8 @@ final class RestEventInfoServiceTest extends TestCase
 
         $this->assertEquals(
             new EventInfo(
-                [EventAdvantage::pointCollecting()],
-                ['Gratis koffie (1 pt)', 'Korting op een ticket (10 ptn)']
+                pointCollecting: true,
+                promotions: ['Gratis koffie (1 pt)', 'Korting op een ticket (10 ptn)']
             ),
             $eventInfo
         );
@@ -86,7 +85,7 @@ final class RestEventInfoServiceTest extends TestCase
 
         $eventInfo = $this->eventInfoService->getEventInfo($this->event('event-id', 'organizer-id'));
 
-        $this->assertEquals(new EventInfo([], []), $eventInfo);
+        $this->assertEquals(new EventInfo(pointCollecting: false, promotions: []), $eventInfo);
     }
 
     public static function eventsWithoutPoints(): array
@@ -125,7 +124,7 @@ final class RestEventInfoServiceTest extends TestCase
 
         $eventInfo = $this->eventInfoService->getEventInfo($this->event('event-id', null));
 
-        $this->assertEquals(new EventInfo([EventAdvantage::pointCollecting()], []), $eventInfo);
+        $this->assertEquals(new EventInfo(pointCollecting: true, promotions: []), $eventInfo);
     }
 
     /**
@@ -142,7 +141,7 @@ final class RestEventInfoServiceTest extends TestCase
         $eventInfo = (new RestEventInfoService($this->uitpasClient, $logger))
             ->getEventInfo($this->event('event-id', 'organizer-id'));
 
-        $this->assertEquals(new EventInfo([], []), $eventInfo);
+        $this->assertEquals(new EventInfo(pointCollecting: false, promotions: []), $eventInfo);
     }
 
     /**
@@ -162,8 +161,8 @@ final class RestEventInfoServiceTest extends TestCase
         $first = $eventInfoService->getEventInfo($this->event('event-id-1', 'organizer-id'));
         $second = $eventInfoService->getEventInfo($this->event('event-id-2', 'organizer-id'));
 
-        $this->assertEquals(new EventInfo([EventAdvantage::pointCollecting()], []), $first);
-        $this->assertEquals(new EventInfo([EventAdvantage::pointCollecting()], []), $second);
+        $this->assertEquals(new EventInfo(pointCollecting: true, promotions: []), $first);
+        $this->assertEquals(new EventInfo(pointCollecting: true, promotions: []), $second);
     }
 
     private function event(string $eventId, ?string $organizerId): stdClass

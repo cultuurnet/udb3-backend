@@ -8,7 +8,6 @@ use CultuurNet\UDB3\EventExport\CalendarSummary\CalendarSummaryRepositoryInterfa
 use CultuurNet\UDB3\EventExport\CalendarSummary\ContentType;
 use CultuurNet\UDB3\EventExport\CalendarSummary\Format;
 use CultuurNet\UDB3\EventExport\Format\HTML\Properties\TaalicoonDescription;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
 use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\EventInfo;
 use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\EventInfoServiceInterface;
 use CultuurNet\UDB3\Json;
@@ -452,7 +451,7 @@ class HTMLEventFormatterTest extends TestCase
      * @dataProvider uitpasInfoProvider
      */
     public function it_optionally_enriches_events_with_uitpas_info(
-        array $advantages,
+        bool $pointCollecting,
         array $expectedAdvantages
     ): void {
         $eventWithoutImage = $this->getJSONEventFromFile('event_without_image.json');
@@ -465,7 +464,7 @@ class HTMLEventFormatterTest extends TestCase
             ->with($this->callback(
                 fn (stdClass $event): bool => $event->{'@id'} === 'http://culudb-silex.dev:8080/event/d1f0e71d-a9a8-4069-81fb-530134502c58'
             ))
-            ->willReturn(new EventInfo($advantages, ['Gratis koffie (1 pt)']));
+            ->willReturn(new EventInfo(pointCollecting: $pointCollecting, promotions: ['Gratis koffie (1 pt)']));
 
         $eventFormatter = new HTMLEventFormatter($uitpas);
 
@@ -505,14 +504,14 @@ class HTMLEventFormatterTest extends TestCase
 
     public function uitpasInfoProvider(): array
     {
-        // Advantages and their expected labels.
+        // Point collecting and the expected advantage labels.
         return [
             'none' => [
-                [],
+                false,
                 [],
             ],
             'point collecting' => [
-                [EventAdvantage::pointCollecting()],
+                true,
                 ['Spaar punten'],
             ],
         ];
@@ -546,7 +545,7 @@ class HTMLEventFormatterTest extends TestCase
         ];
 
         $uitpas = $this->createMock(EventInfoServiceInterface::class);
-        $uitpas->method('getEventInfo')->willReturn(new EventInfo([], []));
+        $uitpas->method('getEventInfo')->willReturn(new EventInfo(pointCollecting: false, promotions: []));
 
         $formattedEvent = (new HTMLEventFormatter($uitpas))->formatEvent(
             'd1f0e71d-a9a8-4069-81fb-530134502c58',
