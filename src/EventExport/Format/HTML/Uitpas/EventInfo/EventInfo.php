@@ -4,36 +4,20 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo;
 
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
-
-class EventInfo
+final class EventInfo
 {
     /**
-     * @var EventAdvantage[]
-     */
-    protected array $advantages;
-
-    /**
-     * @var string[]
-     */
-    protected array $promotions;
-
-    /**
-     * @param EventAdvantage[] $advantages
      * @param string[] $promotions
      */
-    public function __construct(array $advantages, array $promotions)
-    {
-        $this->advantages = $advantages;
-        $this->promotions = $promotions;
+    public function __construct(
+        private readonly bool $pointCollecting,
+        private readonly array $promotions
+    ) {
     }
 
-    /**
-     * @return EventAdvantage[]
-     */
-    public function getAdvantages(): array
+    public function isPointCollecting(): bool
     {
-        return $this->advantages;
+        return $this->pointCollecting;
     }
 
     /**
