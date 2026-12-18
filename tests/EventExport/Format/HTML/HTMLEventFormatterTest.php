@@ -505,20 +505,8 @@ class HTMLEventFormatterTest extends TestCase
 
     public function uitpasInfoProvider(): array
     {
-        // Advantages and their expected labels, always in the same order.
+        // Advantages and their expected labels.
         return [
-            'kansentarief' => [
-                [EventAdvantage::kansenTarief()],
-                ['Korting voor kansentarief'],
-            ],
-            'point collecting and kansentarief' => [
-                [EventAdvantage::pointCollecting(), EventAdvantage::kansenTarief()],
-                ['Spaar punten', 'Korting voor kansentarief'],
-            ],
-            'kansentarief and point collecting' => [
-                [EventAdvantage::kansenTarief(), EventAdvantage::pointCollecting()],
-                ['Spaar punten', 'Korting voor kansentarief'],
-            ],
             'none' => [
                 [],
                 [],

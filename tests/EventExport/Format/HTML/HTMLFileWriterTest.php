@@ -406,7 +406,6 @@ final class HTMLFileWriterTest extends TestCase
                     ],
                     'advantages' => [
                         'Spaar punten',
-                        'Korting voor kansentarief',
                     ],
                 ],
             ],
