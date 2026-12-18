@@ -13,8 +13,7 @@ use CultuurNet\UDB3\EventExport\DeparturePlaces\DeparturePlaceResolver;
 use CultuurNet\UDB3\EventExport\EventExportCommandHandler;
 use CultuurNet\UDB3\EventExport\EventExportService;
 use CultuurNet\UDB3\EventExport\Format\HTML\Twig\GoogleMapUrlGenerator;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\CultureFeedEventInfoService;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Promotion\EventOrganizerPromotionQueryFactory;
+use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\RestEventInfoService;
 use CultuurNet\UDB3\EventExport\Notification\DefaultHTMLBodyFactory;
 use CultuurNet\UDB3\EventExport\Notification\DefaultPlainTextBodyFactory;
 use CultuurNet\UDB3\EventExport\Notification\LiteralSubjectFactory;
@@ -27,6 +26,7 @@ use CultuurNet\UDB3\Mailer\Mailer;
 use CultuurNet\UDB3\Model\ValueObject\Identity\ItemIdentifierFactory;
 use CultuurNet\UDB3\Search\ResultsGenerator;
 use CultuurNet\UDB3\Search\EventsSapi3SearchService;
+use CultuurNet\UDB3\UiTPAS\Client\UiTPASClient;
 use Psr\Log\LoggerAwareInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -107,12 +107,8 @@ final class ExportServiceProvider extends AbstractServiceProvider
         $container->addShared(
             'event_export_command_handler',
             function () use ($container): EventExportCommandHandler {
-                $eventInfoService = new CultureFeedEventInfoService(
-                    $container->get('uitpas'),
-                    new EventOrganizerPromotionQueryFactory($container->get('clock'))
-                );
-
-                $eventInfoService->setLogger(
+                $eventInfoService = new RestEventInfoService(
+                    $container->get(UiTPASClient::class),
                     LoggerFactory::create($container, LoggerName::forResqueWorker('event-export', 'uitpas'))
                 );
 

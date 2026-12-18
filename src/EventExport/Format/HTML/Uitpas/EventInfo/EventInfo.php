@@ -8,8 +8,6 @@ use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
 
 class EventInfo
 {
-    protected array $prices;
-
     /**
      * @var EventAdvantage[]
      */
@@ -24,16 +22,10 @@ class EventInfo
      * @param EventAdvantage[] $advantages
      * @param string[] $promotions
      */
-    public function __construct(array $prices, array $advantages, array $promotions)
+    public function __construct(array $advantages, array $promotions)
     {
-        $this->prices = $prices;
         $this->advantages = $advantages;
         $this->promotions = $promotions;
-    }
-
-    public function getPrices(): array
-    {
-        return $this->prices;
     }
 
     /**

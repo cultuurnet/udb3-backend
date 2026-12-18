@@ -8,9 +8,6 @@ use CultuurNet\UDB3\EventExport\CalendarSummary\CalendarSummaryRepositoryInterfa
 use CultuurNet\UDB3\EventExport\CalendarSummary\ContentType;
 use CultuurNet\UDB3\EventExport\CalendarSummary\Format;
 use CultuurNet\UDB3\EventExport\DeparturePlaces\DeparturePlaceResolver;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\Event\EventAdvantage;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\EventInfo;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\EventInfoServiceInterface;
 use CultuurNet\UDB3\Json;
 use CultuurNet\UDB3\ReadModel\DocumentRepository;
 use CultuurNet\UDB3\ReadModel\JsonDocument;
@@ -445,25 +442,29 @@ class TabularDataEventFormatterTest extends TestCase
 
     /**
      * @test
-     * @dataProvider kansentariefEventInfoProvider
+     * @dataProvider kansentariefProvider
      */
     public function it_should_add_a_kansentarief_column_when_kansentarief_is_included(
-        EventInfo $eventInfo,
+        array $uitpasTariffs,
         array $expectedFormatting
     ): void {
-        $eventInfoService = $this->createMock(EventInfoServiceInterface::class);
-        $eventInfoService
-            ->method('getEventInfo')
-            ->willReturn($eventInfo);
-
         $includedProperties = [
             'id',
             'kansentarief',
         ];
 
-        $event = $this->getJSONEventFromFile('event_with_price.json');
-        $formatter = new TabularDataEventFormatter($includedProperties, $eventInfoService);
-        $formattedEvent = $formatter->formatEvent($event);
+        $event = Json::decode($this->getJSONEventFromFile('event_with_price.json'));
+        foreach ($uitpasTariffs as $name => $price) {
+            $event->priceInfo[] = (object) [
+                'category' => 'uitpas',
+                'name' => (object) ['nl' => $name],
+                'price' => $price,
+                'priceCurrency' => 'EUR',
+            ];
+        }
+
+        $formatter = new TabularDataEventFormatter($includedProperties);
+        $formattedEvent = $formatter->formatEvent(Json::encode($event));
 
         $this->assertEquals($expectedFormatting, $formattedEvent);
     }
@@ -543,79 +544,33 @@ class TabularDataEventFormatterTest extends TestCase
         $this->assertEquals($expectedFormattedEvent, $formattedEvent);
     }
 
-    public function kansentariefEventInfoProvider(): array
+    public function kansentariefProvider(): array
     {
         return [
-            'one card system , single tariff' => [
-                'eventInfo' => new EventInfo(
-                    [
-                        [
-                            'price' => '1.5',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                        ],
-                    ],
-                    [
-                        EventAdvantage::kansenTarief(),
-                    ],
-                    [
-                        '12 punten: Een voordeel van 12 punten.',
-                    ]
-                ),
+            'one tariff' => [
+                'uitpasTariffs' => [
+                    'Kansentarief met UiTPAS Dender' => 3.75,
+                ],
                 'expectedFormatting' => [
                     'id' => 'd1f0e71d-a9a8-4069-81fb-530134502c58',
-                    'kansentarief' => 'UiTPAS Regio Aalst: € 1,5',
+                    'kansentarief' => 'Kansentarief met UiTPAS Dender: € 3,75',
                 ],
             ],
-            'one card system , multiple tariffs' => [
-                'eventInfo' => new EventInfo(
-                    [
-                        [
-                            'price' => '1.5',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                        ],
-                        [
-                            'price' => '5',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                        ],
-                    ],
-                    [
-                        EventAdvantage::kansenTarief(),
-                    ],
-                    [
-                        '12 punten: Een voordeel van 12 punten.',
-                    ]
-                ),
+            'multiple tariffs' => [
+                'uitpasTariffs' => [
+                    'Kansentarief met UiTPAS Dender' => 1.5,
+                    'Kansentarief met UiTPAS Gent' => 5,
+                ],
                 'expectedFormatting' => [
                     'id' => 'd1f0e71d-a9a8-4069-81fb-530134502c58',
-                    'kansentarief' => 'UiTPAS Regio Aalst: € 1,5 / € 5',
+                    'kansentarief' => 'Kansentarief met UiTPAS Dender: € 1,5 | Kansentarief met UiTPAS Gent: € 5',
                 ],
             ],
-            'multiple card systems , multiple tariffs' => [
-                'eventInfo' => new EventInfo(
-                    [
-                        [
-                            'price' => '1.5',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                        ],
-                        [
-                            'price' => '5',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                        ],
-                        [
-                            'price' => '0.50',
-                            'cardSystem' => 'UiTPAS Regio Diest',
-                        ],
-                    ],
-                    [
-                        EventAdvantage::kansenTarief(),
-                    ],
-                    [
-                        '12 punten: Een voordeel van 12 punten.',
-                    ]
-                ),
+            'no tariffs' => [
+                'uitpasTariffs' => [],
                 'expectedFormatting' => [
                     'id' => 'd1f0e71d-a9a8-4069-81fb-530134502c58',
-                    'kansentarief' => 'UiTPAS Regio Aalst: € 1,5 / € 5 | UiTPAS Regio Diest: € 0,5',
+                    'kansentarief' => null,
                 ],
             ],
         ];
@@ -648,7 +603,7 @@ class TabularDataEventFormatterTest extends TestCase
             );
 
         $event = $this->getJSONEventFromFile('event_with_dates.json');
-        $formatter = new TabularDataEventFormatter($includedProperties, null, $calendarSummaryRepository);
+        $formatter = new TabularDataEventFormatter($includedProperties, $calendarSummaryRepository);
         $formattedEvent = $formatter->formatEvent($event);
 
         $expectedFormattedEvent = [
@@ -809,7 +764,7 @@ class TabularDataEventFormatterTest extends TestCase
             );
 
         $event = $this->getJSONEventFromFile('event_with_dates.json');
-        $formatter = new TabularDataEventFormatter($includedProperties, null, $calendarSummaryRepository);
+        $formatter = new TabularDataEventFormatter($includedProperties, $calendarSummaryRepository);
         $formattedEvent = $formatter->formatEvent($event);
 
         $expectedFormattedEvent = [
@@ -1072,7 +1027,6 @@ class TabularDataEventFormatterTest extends TestCase
         $formatter = new TabularDataEventFormatter(
             ['departurePlaces'],
             null,
-            null,
             $this->departurePlaceResolver([
                 'abc-123' => [
                     'name' => ['nl' => 'Centraal Station'],
@@ -1106,7 +1060,6 @@ class TabularDataEventFormatterTest extends TestCase
         $formatter = new TabularDataEventFormatter(
             ['departurePlaces'],
             null,
-            null,
             $this->departurePlaceResolver(['abc-123' => ['name' => ['nl' => 'Centraal Station']]])
         );
 
@@ -1138,7 +1091,6 @@ class TabularDataEventFormatterTest extends TestCase
     {
         $formatter = new TabularDataEventFormatter(
             ['departurePlaces'],
-            null,
             null,
             $this->departurePlaceResolver([])
         );
