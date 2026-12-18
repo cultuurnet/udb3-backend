@@ -158,7 +158,7 @@ class HTMLEventFormatter
 
         $this->addCalendarInfo($eventId, $event, $formattedEvent);
 
-        $this->addUitpasInfo($eventId, $formattedEvent);
+        $this->addUitpasInfo($eventId, $event, $formattedEvent);
 
         $this->formatTaaliconen($event, $formattedEvent);
 
@@ -190,11 +190,12 @@ class HTMLEventFormatter
         $formattedEvent['dates'] = $calendarSummary ?? $event->calendarSummary;
     }
 
-    private function addUitpasInfo(string $eventId, array &$formattedEvent): void
+    private function addUitpasInfo(string $eventId, stdClass $event, array &$formattedEvent): void
     {
         if ($this->uitpas) {
-            $uitpasInfo = $this->uitpas->getEventInfo($eventId);
-            $formattedEvent['uitpas'] = $this->uitpasInfoFormatter->format($uitpasInfo);
+            $formattedEvent['uitpas'] = [
+                'prices' => $this->uitpasInfoFormatter->formatKansentarief($event),
+            ] + $this->uitpasInfoFormatter->format($this->uitpas->getEventInfo($eventId));
         }
     }
 

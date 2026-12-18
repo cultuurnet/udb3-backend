@@ -397,13 +397,11 @@ final class HTMLFileWriterTest extends TestCase
                     'prices' => [
                         [
                             'price' => '1,5',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                            'forOtherCardSystems' => false,
+                            'name' => 'Kansentarief met UiTPAS Regio Aalst',
                         ],
                         [
                             'price' => '3',
-                            'cardSystem' => 'UiTPAS Regio Aalst',
-                            'forOtherCardSystems' => true,
+                            'name' => 'Kansentarief met Paspartoe',
                         ],
                     ],
                     'advantages' => [
