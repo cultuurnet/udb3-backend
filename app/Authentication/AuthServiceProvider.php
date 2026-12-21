@@ -99,7 +99,6 @@ final class AuthServiceProvider extends AbstractServiceProvider
                 // the rewrite happens after the auth check. But can be removed once we use the new PSR router for all
                 // routes because on the new router the rewrite will happen before the auth check.
                 $authenticator->addPublicRoute('~^/(events|event|places|place)/[\w\-]+/calsum/?$~', ['GET']);
-                $authenticator->addPublicRoute('~^/news_articles~', ['GET']);
 
                 // Writes on news articles need a token. Until all callers send one, a missing token is only logged.
                 if (!($container->get('config')['news_articles_require_token'] ?? false)) {
