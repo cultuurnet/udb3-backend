@@ -15,7 +15,10 @@ use CultuurNet\UDB3\Model\ValueObject\TimeImmutableRange;
 use DateTimeImmutable;
 use DateTimeZone;
 use CultuurNet\UDB3\Model\ValueObject\Calendar\SubEventBookingInfo;
+use CultuurNet\UDB3\Model\ValueObject\Translation\Language;
+use CultuurNet\UDB3\Model\ValueObject\Web\TranslatedWebsiteLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\Url;
+use CultuurNet\UDB3\Model\ValueObject\Web\WebsiteLabel;
 use PHPUnit\Framework\TestCase;
 
 final class SubEventNormalizerTest extends TestCase
@@ -275,7 +278,47 @@ final class SubEventNormalizerTest extends TestCase
 
         $normalized = $this->normalizer->normalize($subEvent);
 
-        $this->assertSame(['url' => 'https://www.example.com/reserve'], $normalized['bookingInfo']);
+        $this->assertSame(
+            [
+                'url' => 'https://www.example.com/reserve',
+                'urlLabel' => [
+                    'nl' => 'Reserveer plaatsen',
+                    'fr' => 'Réservez des places',
+                    'de' => 'Plätze reservieren',
+                    'en' => 'Reserve places',
+                ],
+            ],
+            $normalized['bookingInfo']
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function it_includes_the_url_label_of_the_booking_info(): void
+    {
+        $subEvent = SubEvent::createAvailable(
+            new DateRange(new DateTimeImmutable('2025-03-15 10:00:00'), new DateTimeImmutable('2025-03-15 20:00:00'))
+        )->withBookingInfo(
+            new SubEventBookingInfo(
+                new Url('https://www.example.com/reserve'),
+                (new TranslatedWebsiteLabel(new Language('nl'), new WebsiteLabel('Koop tickets')))
+                    ->withTranslation(new Language('en'), new WebsiteLabel('Buy tickets'))
+            )
+        );
+
+        $normalized = $this->normalizer->normalize($subEvent);
+
+        $this->assertSame(
+            [
+                'url' => 'https://www.example.com/reserve',
+                'urlLabel' => [
+                    'nl' => 'Koop tickets',
+                    'en' => 'Buy tickets',
+                ],
+            ],
+            $normalized['bookingInfo']
+        );
     }
 
     /**

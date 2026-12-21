@@ -20,7 +20,6 @@ use CultuurNet\UDB3\Media\MediaObjectNotFoundException;
 use CultuurNet\UDB3\Model\ValueObject\String\Behaviour\Exception\StringIsInvalid;
 use CultuurNet\UDB3\ReadModel\DocumentDoesNotExist;
 use CultuurNet\UDB3\Security\CommandAuthorizationException;
-use CultuurNet\UDB3\UiTPAS\Validation\ChangeNotAllowedByTicketSales;
 use Error;
 use Exception;
 use JsonException;
@@ -112,10 +111,9 @@ final class ApiProblemFactory
 
             case $e instanceof CultureFeed_Exception:
             case $e instanceof CultureFeed_HttpException:
-                return self::convertCultureFeedExceptionToApiProblem($e, $routeParameters);
+                return self::convertCultureFeedExceptionToApiProblem($e);
 
             case $e instanceof MissingValueException:
-            case $e instanceof ChangeNotAllowedByTicketSales:
             case $e instanceof JsonException:
             case $e instanceof FormatterException:
             case $e instanceof EventCannotBeAddedToProduction:
@@ -157,72 +155,27 @@ final class ApiProblemFactory
         $message = $e->getMessage();
 
         // While this looks like a generic timeout that could occur anywhere, the message is specifically crafted by the
-        // culturefeed-php library. We use this library to contact either UiTPAS or UiTID v1 (the latter only to
-        // validate the old API keys). We can make a safe guess by checking if the requested URL contains "uitpas" which
-        // one is down. If there is no HTTP request (ie when running in CLI) this should not occur in theory, so it's
-        // probably best to not convert it to a Bad Gateway problem but make it a generic error so it gets logged in
-        // Sentry.
+        // culturefeed-php library, which we only use to contact UiTID v1 (to validate the old API keys). If there is no
+        // HTTP request (ie when running in CLI) this should not occur in theory, so it's probably best to not convert it
+        // to a Bad Gateway problem but make it a generic error so it gets logged in Sentry.
         if ($request && strpos($message, 'A curl error (28) occurred: Operation timed out after') !== false) {
-            $service = strpos($request->getUri()->getPath(), 'uitpas') !== false ? 'UiTPAS' : 'UiTID v1';
-            return ApiProblem::badGateway("Could not contact the {$service} servers. Please try again later.");
+            return ApiProblem::badGateway('Could not contact the UiTID v1 servers. Please try again later.');
         }
 
         return self::convertToDefaultApiProblem($e);
     }
 
-    private static function convertCultureFeedExceptionToApiProblem(
-        Throwable $e,
-        ?RouteParameters $routeParameters = null
-    ): ApiProblem {
+    private static function convertCultureFeedExceptionToApiProblem(Throwable $e): ApiProblem
+    {
         $title = self::sanitizeCultureFeedErrorMessage($e->getMessage());
-
-        if (strpos($title, 'event is not known in uitpas') !== false) {
-            $message = 'Event not found in UiTPAS. Are you sure it is an UiTPAS event?';
-            if ($routeParameters && $routeParameters->hasEventId()) {
-                $message = sprintf(
-                    'Event with id \'%s\' was not found in UiTPAS. Are you sure it is an UiTPAS event?',
-                    $routeParameters->getEventId()
-                );
-            }
-            return ApiProblem::urlNotFound($message);
-        }
-
-        if (strpos($title, 'Unknown organiser cdbid') !== false) {
-            $message = 'Organizer not found in UiTPAS. Are you sure it is an UiTPAS organizer?';
-            if ($routeParameters && $routeParameters->hasOrganizerId()) {
-                $message = sprintf(
-                    'Organizer with id \'%s\' was not found in UiTPAS. Are you sure it is an UiTPAS organizer?',
-                    $routeParameters->getOrganizerId()
-                );
-            }
-            return ApiProblem::urlNotFound($message);
-        }
-
-        if (strpos($title, 'event already has ticketsales') !== false) {
-            $eventId = $routeParameters && $routeParameters->hasEventId() ? $routeParameters->getEventId() : null;
-            return ApiProblem::eventHasUitpasTicketSales($eventId);
-        }
-
-        // In some cases the UiTPAS servers return a 404 error with an HTML page. In this case we treat it as UiTPAS
-        // being down and return a Bad Gateway error, because the response is caused by the UiTPAS web server not
-        // being configured / running correctly.
-        // Note: The "reponse" below is not a typo, that's actually the wording in the message of the
-        // CultureFeed_HttpException when a response is not 200...
-        if ($e instanceof CultureFeed_HttpException &&
-            strpos($title, 'The reponse for the HTTP request was not 200') !== false &&
-            strpos($title, '<html') !== false) {
-            return ApiProblem::badGateway('Could not contact the UiTPAS servers. Please try again later.');
-        }
 
         return ApiProblem::blank($title, $e->getCode() ?: 500);
     }
 
     /**
-     * Remove "URL CALLED" and everything after it.
-     * E.g. "event is not known in uitpas URL CALLED: https://acc.uitid.be/uitid/rest/uitpas/cultureevent/..."
-     * becomes "event is not known in uitpas ".
-     * The trailing space could easily be removed but it's there for backward compatibility with systems that might have
-     * implemented a comparison on the error message when this was introduced in udb3-uitpas-service in the past.
+     * Remove "URL CALLED" and everything after it, so the called URL with its OAuth parameters does not end up in
+     * the error. E.g. "The reponse for the HTTP request was not 200. URL CALLED: https://..." becomes
+     * "The reponse for the HTTP request was not 200. ".
      */
     private static function sanitizeCultureFeedErrorMessage(string $errorMessage): string
     {

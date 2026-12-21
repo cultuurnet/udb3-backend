@@ -5896,7 +5896,7 @@ final class ImportEventRequestHandlerTest extends TestCase
     /**
      * @test
      */
-    public function it_throws_if_bookingInfo_has_missing_urlLabel(): void
+    public function it_throws_if_the_bookingInfo_of_a_subEvent_has_no_urlLabel_in_main_language(): void
     {
         $event = [
             'mainLanguage' => 'nl',
@@ -5911,16 +5911,29 @@ final class ImportEventRequestHandlerTest extends TestCase
             'location' => [
                 '@id' => 'https://io.uitdatabank.dev/places/5cf42d51-3a4f-46f0-a8af-1cf672be8c84',
             ],
-            'calendarType' => 'permanent',
-            'bookingInfo' => [
-                'url' => 'https://www.publiq.be',
+            'calendarType' => 'multiple',
+            'subEvent' => [
+                [
+                    'startDate' => '2018-02-28T13:44:09+01:00',
+                    'endDate' => '2018-03-01T13:44:09+01:00',
+                ],
+                [
+                    'startDate' => '2018-03-05T13:44:09+01:00',
+                    'endDate' => '2018-03-06T13:44:09+01:00',
+                    'bookingInfo' => [
+                        'url' => 'https://www.publiq.be',
+                        'urlLabel' => [
+                            'en' => 'publiq vzw',
+                        ],
+                    ],
+                ],
             ],
         ];
 
         $expectedErrors = [
             new SchemaError(
-                '/bookingInfo',
-                '\'urlLabel\' property is required by \'url\' property'
+                '/subEvent/1/bookingInfo/urlLabel',
+                'A value in the mainLanguage (nl) is required.'
             ),
         ];
 

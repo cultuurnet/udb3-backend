@@ -7,7 +7,10 @@ namespace CultuurNet\UDB3\Model\Serializer\ValueObject\Calendar;
 use CultuurNet\UDB3\Model\ValueObject\Calendar\BookingAvailability;
 use CultuurNet\UDB3\Model\ValueObject\Calendar\SubEventUpdate;
 use CultuurNet\UDB3\Model\ValueObject\Calendar\SubEventBookingInfo;
+use CultuurNet\UDB3\Model\ValueObject\Translation\Language;
+use CultuurNet\UDB3\Model\ValueObject\Web\TranslatedWebsiteLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\Url;
+use CultuurNet\UDB3\Model\ValueObject\Web\WebsiteLabel;
 use PHPUnit\Framework\TestCase;
 
 final class SubEventUpdateDenormalizerTest extends TestCase
@@ -231,6 +234,32 @@ final class SubEventUpdateDenormalizerTest extends TestCase
         );
 
         $this->assertEquals(new SubEventBookingInfo(new Url('https://www.example.com/reserve')), $update->getBookingInfo());
+    }
+
+    /**
+     * @test
+     */
+    public function it_sets_the_url_label_of_the_booking_info(): void
+    {
+        $update = $this->denormalizer->denormalize(
+            [
+                'id' => 0,
+                'bookingInfo' => [
+                    'url' => 'https://www.example.com/reserve',
+                    'urlLabel' => ['nl' => 'Koop tickets', 'en' => 'Buy tickets'],
+                ],
+            ],
+            SubEventUpdate::class
+        );
+
+        $this->assertEquals(
+            new SubEventBookingInfo(
+                new Url('https://www.example.com/reserve'),
+                (new TranslatedWebsiteLabel(new Language('nl'), new WebsiteLabel('Koop tickets')))
+                    ->withTranslation(new Language('en'), new WebsiteLabel('Buy tickets'))
+            ),
+            $update->getBookingInfo()
+        );
     }
 
     private function getBookingAvailability(): BookingAvailability

@@ -683,7 +683,18 @@ final class CalendarSerializerTest extends TestCase
 
         $serialized = (new CalendarSerializer($calendar))->serialize();
 
-        $this->assertSame(['url' => 'https://www.example.com/reserve'], $serialized['timestamps'][0]['bookingInfo']);
+        $this->assertSame(
+            [
+                'url' => 'https://www.example.com/reserve',
+                'urlLabel' => [
+                    'nl' => 'Reserveer plaatsen',
+                    'fr' => 'Réservez des places',
+                    'de' => 'Plätze reservieren',
+                    'en' => 'Reserve places',
+                ],
+            ],
+            $serialized['timestamps'][0]['bookingInfo']
+        );
         $this->assertEquals($calendar, CalendarSerializer::deserialize($serialized));
     }
 }

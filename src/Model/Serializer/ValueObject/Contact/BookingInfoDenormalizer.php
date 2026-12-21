@@ -9,6 +9,7 @@ use CultuurNet\UDB3\Model\Serializer\ValueObject\Web\TranslatedWebsiteLabelDenor
 use CultuurNet\UDB3\Model\ValueObject\Contact\BookingDateRange;
 use CultuurNet\UDB3\Model\ValueObject\Contact\BookingInfo;
 use CultuurNet\UDB3\Model\ValueObject\Contact\TelephoneNumber;
+use CultuurNet\UDB3\Model\ValueObject\Web\DefaultUrlLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\EmailAddress;
 use CultuurNet\UDB3\Model\ValueObject\Web\TranslatedWebsiteLabel;
 use CultuurNet\UDB3\Model\ValueObject\Web\Url;
@@ -56,13 +57,13 @@ class BookingInfoDenormalizer implements DenormalizerInterface
             $email = new EmailAddress($data['email']);
         }
 
-        if (!empty($data['url']) && !empty($data['urlLabel'])) {
+        if (!empty($data['url'])) {
             $url = new Url($data['url']);
         }
 
         if ($url !== null) {
             /* @var TranslatedWebsiteLabel $label */
-            $label = $this->websiteLabelDenormalizer->denormalize(
+            $label = empty($data['urlLabel']) ? DefaultUrlLabel::create() : $this->websiteLabelDenormalizer->denormalize(
                 $data['urlLabel'],
                 TranslatedWebsiteLabel::class,
                 null,

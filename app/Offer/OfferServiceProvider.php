@@ -91,7 +91,6 @@ use CultuurNet\UDB3\Security\OfferSecurityServiceProvider;
 use CultuurNet\UDB3\Security\Permission\AnyOfVoter;
 use CultuurNet\UDB3\Security\Permission\DeleteUiTPASPlaceVoter;
 use CultuurNet\UDB3\Security\Permission\UserPermissionVoter;
-use CultuurNet\UDB3\UiTPAS\Validation\EventHasTicketSalesGuard;
 use CultuurNet\UDB3\User\CurrentUser;
 
 final class OfferServiceProvider extends AbstractServiceProvider
@@ -106,7 +105,6 @@ final class OfferServiceProvider extends AbstractServiceProvider
             PopularityRepository::class,
             'iri_offer_identifier_factory',
             OfferRepository::class,
-            EventHasTicketSalesGuard::class,
             UpdateTitleHandler::class,
             UpdateAvailableFromHandler::class,
             UpdateCalendarHandler::class,
@@ -222,15 +220,6 @@ final class OfferServiceProvider extends AbstractServiceProvider
             fn () => new OfferRepository(
                 $container->get('event_repository'),
                 $container->get('place_repository')
-            )
-        );
-
-        $container->addShared(
-            EventHasTicketSalesGuard::class,
-            fn () => new EventHasTicketSalesGuard(
-                $container->get('uitpas'),
-                $container->get('event_repository'),
-                LoggerFactory::create($container, LoggerName::forService('uitpas', 'ticket-sales'))
             )
         );
 
@@ -359,26 +348,17 @@ final class OfferServiceProvider extends AbstractServiceProvider
 
         $container->addShared(
             UpdateOrganizerHandler::class,
-            fn () => new UpdateOrganizerHandler(
-                $container->get(OfferRepository::class),
-                $container->get(EventHasTicketSalesGuard::class)
-            )
+            fn () => new UpdateOrganizerHandler($container->get(OfferRepository::class))
         );
 
         $container->addShared(
             DeleteOrganizerHandler::class,
-            fn () => new DeleteOrganizerHandler(
-                $container->get(OfferRepository::class),
-                $container->get(EventHasTicketSalesGuard::class)
-            )
+            fn () => new DeleteOrganizerHandler($container->get(OfferRepository::class))
         );
 
         $container->addShared(
             DeleteCurrentOrganizerHandler::class,
-            fn () => new DeleteCurrentOrganizerHandler(
-                $container->get(OfferRepository::class),
-                $container->get(EventHasTicketSalesGuard::class)
-            )
+            fn () => new DeleteCurrentOrganizerHandler($container->get(OfferRepository::class))
         );
 
         $container->addShared(
