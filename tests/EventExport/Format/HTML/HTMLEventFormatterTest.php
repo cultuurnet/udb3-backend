@@ -15,6 +15,7 @@ use CultuurNet\UDB3\Json;
 use CultuurNet\UDB3\SampleFiles;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 class HTMLEventFormatterTest extends TestCase
 {
@@ -451,30 +452,20 @@ class HTMLEventFormatterTest extends TestCase
      * @dataProvider uitpasInfoProvider
      */
     public function it_optionally_enriches_events_with_uitpas_info(
-        array $priceData,
-        array $advantagesData,
-        array $promotionsData
+        array $advantages,
+        array $expectedAdvantages
     ): void {
         $eventWithoutImage = $this->getJSONEventFromFile('event_without_image.json');
 
         /* @var EventInfoServiceInterface&MockObject $uitpas */
         $uitpas = $this->createMock(EventInfoServiceInterface::class);
 
-        $prices = $priceData['original'];
-        $expectedPrices = $priceData['formatted'];
-
-        $advantages = $advantagesData['original'];
-        $expectedAdvantages = $advantagesData['formatted'];
-
-        $promotions = $promotionsData['original'];
-        $expectedPromotions = $promotionsData['formatted'];
-
-        $eventInfo = new EventInfo($prices, $advantages, $promotions);
-
         $uitpas->expects($this->once())
             ->method('getEventInfo')
-            ->with('d1f0e71d-a9a8-4069-81fb-530134502c58')
-            ->willReturn($eventInfo);
+            ->with($this->callback(
+                fn (stdClass $event): bool => $event->{'@id'} === 'http://culudb-silex.dev:8080/event/d1f0e71d-a9a8-4069-81fb-530134502c58'
+            ))
+            ->willReturn(new EventInfo($advantages, ['Gratis koffie (1 pt)']));
 
         $eventFormatter = new HTMLEventFormatter($uitpas);
 
@@ -485,9 +476,9 @@ class HTMLEventFormatterTest extends TestCase
 
         $expectedFormattedEvent = [
             'uitpas' => [
-                'prices' => $expectedPrices,
+                'prices' => [],
                 'advantages' => $expectedAdvantages,
-                'promotions' => $expectedPromotions,
+                'promotions' => ['Gratis koffie (1 pt)'],
             ],
             'type' => 'Cursus of workshop',
             'title' => 'Koran, kaliefen en kruistochten - De fundamenten van de islam',
@@ -514,139 +505,77 @@ class HTMLEventFormatterTest extends TestCase
 
     public function uitpasInfoProvider(): array
     {
-        // Prices and their expected formatting, and advantages and their expected formatting.
+        // Advantages and their expected labels, always in the same order.
         return [
-            [
-                [
-                    'original' => [
-                        [
-                            'price' => '1.5',
-                            'label' => 'Kansentarief voor UiTPAS Regio Aalst',
-                        ],
-                    ],
-                    'formatted' => [
-                        [
-                            'price' => '1,5',
-                            'label' => 'Kansentarief voor UiTPAS Regio Aalst',
-                        ],
-                    ],
-                ],
-                [
-                    'original' => [
-                        EventAdvantage::kansenTarief(),
-                    ],
-                    'formatted' => [
-                        'Korting voor kansentarief',
-                    ],
-                ],
-                [
-                    'original' => ['12 punten: Een voordeel van 12 punten.'],
-                    'formatted' => ['12 punten: Een voordeel van 12 punten.'],
-                ],
+            'kansentarief' => [
+                [EventAdvantage::kansenTarief()],
+                ['Korting voor kansentarief'],
             ],
-            [
-                [
-                    'original' => [
-                        [
-                            'price' => '3.0',
-                            'label' => 'Kansentarief voor kaarthouders uit een andere regio',
-                        ],
-                    ],
-                    'formatted' => [
-                        [
-                            'price' => '3',
-                            'label' => 'Kansentarief voor kaarthouders uit een andere regio',
-                        ],
-                    ],
-                ],
-                [
-                    'original' => [
-                        EventAdvantage::pointCollecting(),
-                        EventAdvantage::kansenTarief(),
-                    ],
-                    'formatted' => [
-                        'Spaar punten',
-                        'Korting voor kansentarief',
-                    ],
-                ],
-                [
-                    'original' => ['12 punten: Een voordeel van 12 punten.'],
-                    'formatted' => ['12 punten: Een voordeel van 12 punten.'],
-                ],
+            'point collecting and kansentarief' => [
+                [EventAdvantage::pointCollecting(), EventAdvantage::kansenTarief()],
+                ['Spaar punten', 'Korting voor kansentarief'],
             ],
-            [
-                [
-                    'original' => [
-                        [
-                            'price' => '150.0',
-                            'label' => 'Kansentarief voor UiTPAS Regio Aalst',
-                        ],
-                    ],
-                    'formatted' => [
-                        [
-                            'price' => '150',
-                            'label' => 'Kansentarief voor UiTPAS Regio Aalst',
-                        ],
-                    ],
-                ],
-                [
-                    'original' => [
-                        EventAdvantage::kansenTarief(),
-                        EventAdvantage::pointCollecting(),
-                    ],
-                    'formatted' => [
-                        'Spaar punten',
-                        'Korting voor kansentarief',
-                    ],
-                ],
-                [
-                    'original' => ['12 punten: Een voordeel van 12 punten.'],
-                    'formatted' => ['12 punten: Een voordeel van 12 punten.'],
-                ],
+            'kansentarief and point collecting' => [
+                [EventAdvantage::kansenTarief(), EventAdvantage::pointCollecting()],
+                ['Spaar punten', 'Korting voor kansentarief'],
             ],
-            [
-                [
-                    'original' => [
-                        [
-                            'price' => '30',
-                            'label' => 'Kansentarief voor kaarthouders uit een andere regio',
-                        ],
-                    ],
-                    'formatted' => [
-                        [
-                            'price' => '30',
-                            'label' => 'Kansentarief voor kaarthouders uit een andere regio',
-                        ],
-                    ],
-                ],
-                [
-                    'original' => [],
-                    'formatted' => [],
-                ],
-                [
-                    'original' => ['12 punten: Een voordeel van 12 punten.'],
-                    'formatted' => ['12 punten: Een voordeel van 12 punten.'],
-                ],
+            'none' => [
+                [],
+                [],
             ],
-            [
-                [
-                    'original' => [],
-                    'formatted' => [],
-                ],
-                [
-                    'original' => [
-                        EventAdvantage::pointCollecting(),
-                    ],
-                    'formatted' => [
-                        'Spaar punten',
-                    ],
-                ],
-                [
-                    'original' => ['12 punten: Een voordeel van 12 punten.'],
-                    'formatted' => ['12 punten: Een voordeel van 12 punten.'],
-                ],
+            'point collecting' => [
+                [EventAdvantage::pointCollecting()],
+                ['Spaar punten'],
             ],
         ];
+    }
+
+    /**
+     * @test
+     */
+    public function it_adds_the_kansentarief_from_the_uitpas_prices_of_the_event(): void
+    {
+        $event = Json::decode($this->getJSONEventFromFile('event_without_image.json'));
+        $event->priceInfo = [
+            (object) [
+                'category' => 'base',
+                'name' => (object) ['nl' => 'Basistarief'],
+                'price' => 15,
+                'priceCurrency' => 'EUR',
+            ],
+            (object) [
+                'category' => 'tariff',
+                'name' => (object) ['nl' => 'Student'],
+                'price' => 8,
+                'priceCurrency' => 'EUR',
+            ],
+            (object) [
+                'category' => 'uitpas',
+                'name' => (object) ['nl' => 'Kansentarief met UiTPAS Dender'],
+                'price' => 3.75,
+                'priceCurrency' => 'EUR',
+            ],
+        ];
+
+        $uitpas = $this->createMock(EventInfoServiceInterface::class);
+        $uitpas->method('getEventInfo')->willReturn(new EventInfo([], []));
+
+        $formattedEvent = (new HTMLEventFormatter($uitpas))->formatEvent(
+            'd1f0e71d-a9a8-4069-81fb-530134502c58',
+            Json::encode($event)
+        );
+
+        $this->assertEquals('15', $formattedEvent['price']);
+        $this->assertEquals(
+            [
+                'prices' => [
+                    ['name' => 'Kansentarief met UiTPAS Dender', 'price' => '3,75'],
+                ],
+                'advantages' => [],
+                'promotions' => [],
+            ],
+            $formattedEvent['uitpas']
+        );
     }
 
     /**

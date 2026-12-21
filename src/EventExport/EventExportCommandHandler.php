@@ -73,7 +73,6 @@ final class EventExportCommandHandler extends SimpleCommandHandler implements Lo
         $this->eventExportService->exportEvents(
             new OOXMLFileFormat(
                 $exportCommand->getInclude(),
-                $this->uitpas,
                 $this->calendarSummaryRepository,
                 $this->departurePlaceResolver
             ),
