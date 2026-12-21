@@ -35,6 +35,9 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
     /** @var PublicRouteRule[] */
     private array $publicRoutes = [];
 
+    /** @var OptionalAuthenticationRouteRule[] */
+    private array $optionalAuthenticationRoutes = [];
+
     /** @var PermissionRestrictedRouteRule[] */
     private array $permissionRestrictedRoutes = [];
 
@@ -78,6 +81,15 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
         $this->publicRoutes[] = new PublicRouteRule($pathPattern, $methods, $excludeQueryParam);
     }
 
+    /**
+     * Requests without an Authorization header are allowed (and logged) on these routes, requests with one are
+     * authenticated like on any other route. Meant as a transition while callers start sending a token.
+     */
+    public function addOptionalAuthenticationRoute(string $pathPattern, array $methods): void
+    {
+        $this->optionalAuthenticationRoutes[] = new OptionalAuthenticationRouteRule($pathPattern, $methods);
+    }
+
     public function addPermissionRestrictedRoute(string $pathPattern, array $methods, Permission $permission): void
     {
         $this->permissionRestrictedRoutes[] = new PermissionRestrictedRouteRule($pathPattern, $methods, $permission);
@@ -95,6 +107,19 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
     private function authenticate(ServerRequestInterface $request): void
     {
         if ($this->isCorsPreflightRequest($request) || $this->isPublicRoute($request)) {
+            return;
+        }
+
+        if ($this->isOptionalAuthenticationRouteWithoutToken($request)) {
+            $this->logger->warning(
+                'Request without token on a route that will require one: '
+                . $request->getMethod() . ' ' . $request->getUri()->getPath(),
+                [
+                    'user_agent' => $request->getHeaderLine('user-agent'),
+                    'remote_addr' => $request->getServerParams()['REMOTE_ADDR'] ?? '',
+                    'x_forwarded_for' => $request->getHeaderLine('x-forwarded-for'),
+                ]
+            );
             return;
         }
 
@@ -223,6 +248,20 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
     {
         foreach ($this->publicRoutes as $publicRouteRule) {
             if ($publicRouteRule->matchesRequest($request)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function isOptionalAuthenticationRouteWithoutToken(ServerRequestInterface $request): bool
+    {
+        if ($request->hasHeader('authorization')) {
+            return false;
+        }
+
+        foreach ($this->optionalAuthenticationRoutes as $optionalAuthenticationRouteRule) {
+            if ($optionalAuthenticationRouteRule->matchesRequest($request)) {
                 return true;
             }
         }
