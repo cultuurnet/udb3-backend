@@ -82,8 +82,8 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
     }
 
     /**
-     * Requests without an Authorization header are allowed (and logged) on these routes, requests with one are
-     * authenticated like on any other route. Meant as a transition while callers start sending a token.
+     * Requests without a valid token are allowed (and logged) on these routes. Meant as a transition while callers
+     * start sending a token.
      */
     public function addOptionalAuthenticationRoute(string $pathPattern, array $methods): void
     {
@@ -110,19 +110,19 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
             return;
         }
 
-        if ($this->isOptionalAuthenticationRouteWithoutToken($request)) {
-            $this->logger->warning(
-                'Request without token on a route that will require one: '
-                . $request->getMethod() . ' ' . $request->getUri()->getPath(),
-                [
-                    'user_agent' => $request->getHeaderLine('user-agent'),
-                    'remote_addr' => $request->getServerParams()['REMOTE_ADDR'] ?? '',
-                    'x_forwarded_for' => $request->getHeaderLine('x-forwarded-for'),
-                ]
-            );
+        if ($this->isOptionalAuthenticationRoute($request)) {
+            $this->authenticateOptionally($request);
             return;
         }
 
+        $this->authenticateRequest($request);
+    }
+
+    /**
+     * @throws ApiProblem
+     */
+    private function authenticateRequest(ServerRequestInterface $request): void
+    {
         $this->authenticateToken($request);
 
         // Requests that use a token from the JWT provider (v1 or v2) require an API key from UiTID v1.
@@ -132,6 +132,31 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
         }
 
         $this->checkPermission($request);
+    }
+
+    /**
+     * A request that fails authentication is let through anonymously and logged, so callers that still need to send
+     * a valid token can be found before it becomes required.
+     */
+    private function authenticateOptionally(ServerRequestInterface $request): void
+    {
+        try {
+            $this->authenticateRequest($request);
+        } catch (ApiProblem $apiProblem) {
+            $this->token = null;
+            $this->apiKey = null;
+
+            $this->logger->warning(
+                'Request without a valid token on a route that will require one: '
+                . $request->getMethod() . ' ' . $request->getUri()->getPath(),
+                [
+                    'reason' => $apiProblem->getDetail(),
+                    'user_agent' => $request->getHeaderLine('user-agent'),
+                    'remote_addr' => $request->getServerParams()['REMOTE_ADDR'] ?? '',
+                    'x_forwarded_for' => $request->getHeaderLine('x-forwarded-for'),
+                ]
+            );
+        }
     }
 
     public function getToken(): ?JsonWebToken
@@ -254,12 +279,8 @@ final class RequestAuthenticatorMiddleware implements MiddlewareInterface
         return false;
     }
 
-    private function isOptionalAuthenticationRouteWithoutToken(ServerRequestInterface $request): bool
+    private function isOptionalAuthenticationRoute(ServerRequestInterface $request): bool
     {
-        if ($request->hasHeader('authorization')) {
-            return false;
-        }
-
         foreach ($this->optionalAuthenticationRoutes as $optionalAuthenticationRouteRule) {
             if ($optionalAuthenticationRouteRule->matchesRequest($request)) {
                 return true;

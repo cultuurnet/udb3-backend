@@ -100,7 +100,7 @@ final class AuthServiceProvider extends AbstractServiceProvider
                 // routes because on the new router the rewrite will happen before the auth check.
                 $authenticator->addPublicRoute('~^/(events|event|places|place)/[\w\-]+/calsum/?$~', ['GET']);
 
-                // Writes on news articles need a token. Until all callers send one, a missing token is only logged.
+                // Writes on news articles need a token. Until all callers send a valid one, a missing or invalid token is only logged.
                 if (!($container->get('config')['news_articles_require_token'] ?? false)) {
                     $authenticator->addOptionalAuthenticationRoute('~^/news-articles~', ['DELETE', 'POST', 'PUT']);
                 }

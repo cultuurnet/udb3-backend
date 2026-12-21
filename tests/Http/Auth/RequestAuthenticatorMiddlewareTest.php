@@ -64,8 +64,9 @@ final class RequestAuthenticatorMiddlewareTest extends TestCase
         $this->logger->expects($this->once())
             ->method('warning')
             ->with(
-                'Request without token on a route that will require one: POST /news-articles',
+                'Request without a valid token on a route that will require one: POST /news-articles',
                 [
+                    'reason' => 'Authorization header missing.',
                     'user_agent' => 'articlelinker',
                     'remote_addr' => '',
                     'x_forwarded_for' => '203.0.113.7',
@@ -80,6 +81,8 @@ final class RequestAuthenticatorMiddlewareTest extends TestCase
             ->build('POST');
 
         $this->middleware->process($request, $this->handler);
+
+        $this->assertNull($this->middleware->getToken());
     }
 
     /**
@@ -93,23 +96,33 @@ final class RequestAuthenticatorMiddlewareTest extends TestCase
         $this->handler->expects($this->once())->method('handle');
 
         $this->middleware->process($this->requestWithClientAccessToken('POST'), $this->handler);
+
+        $this->assertNotNull($this->middleware->getToken());
     }
 
     /**
      * @test
      */
-    public function it_rejects_a_request_with_an_invalid_token_on_an_optional_authentication_route(): void
+    public function it_allows_and_logs_a_request_with_an_invalid_token_on_an_optional_authentication_route(): void
     {
         $this->jwtValidator->method('validateClaims')
             ->willThrowException(
                 ApiProblem::forbidden('The given token and its related client are not allowed to access EntryAPI.')
             );
-        $this->handler->expects($this->never())->method('handle');
+        $this->logger->expects($this->once())
+            ->method('warning')
+            ->with(
+                'Request without a valid token on a route that will require one: POST /news-articles',
+                $this->callback(
+                    fn (array $context) => $context['reason'] === 'The given token and its related client are not allowed to access EntryAPI.'
+                )
+            );
+        $this->handler->expects($this->once())->method('handle');
 
-        $this->assertCallableThrowsApiProblem(
-            ApiProblem::forbidden('The given token and its related client are not allowed to access EntryAPI.'),
-            fn () => $this->middleware->process($this->requestWithClientAccessToken('POST'), $this->handler)
-        );
+        $this->middleware->process($this->requestWithClientAccessToken('POST'), $this->handler);
+
+        $this->assertNull($this->middleware->getToken());
+        $this->assertNull($this->middleware->getCurrentUser()->getId());
     }
 
     /**
