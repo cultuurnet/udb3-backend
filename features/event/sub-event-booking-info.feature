@@ -54,7 +54,13 @@ Feature: Test SubEvent bookingInfo
     And the JSON response at "subEvent/0/bookingInfo" should be:
     """
     {
-      "url": "https://www.domain.be/reservations/eventname"
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
     }
     """
 
@@ -113,7 +119,13 @@ Feature: Test SubEvent bookingInfo
     And the JSON response at "subEvent/0/bookingInfo" should be:
     """
     {
-      "url": "https://www.domain.be/reservations/eventname"
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
     }
     """
 
@@ -149,7 +161,13 @@ Feature: Test SubEvent bookingInfo
     And the JSON response at "subEvent/0/bookingInfo" should be:
     """
     {
-      "url": "https://www.domain.be/reservations/eventname"
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
     }
     """
 
@@ -185,7 +203,13 @@ Feature: Test SubEvent bookingInfo
     And the JSON response at "subEvent/0/bookingInfo" should be:
     """
     {
-      "url": "https://www.domain.be/reservations/othername"
+      "url": "https://www.domain.be/reservations/othername",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
     }
     """
 
@@ -240,7 +264,13 @@ Feature: Test SubEvent bookingInfo
     And the JSON response at "subEvent/0/bookingInfo" should be:
     """
     {
-      "url": "https://www.domain.be/reservations/eventname"
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
     }
     """
     And the JSON response at "subEvent/1" should be:
@@ -290,7 +320,7 @@ Feature: Test SubEvent bookingInfo
     "bookingInfo"
     """
 
-  Scenario: Other properties than url on a subEvent bookingInfo are ignored
+  Scenario: Other properties than url and urlLabel on a subEvent bookingInfo are ignored
     Given I create an event from "events/event-with-single-calendar.json" and save the "url" as "eventUrl"
     When I set the JSON request payload to:
     """
@@ -314,7 +344,10 @@ Feature: Test SubEvent bookingInfo
     And the JSON response at "subEvent/0/bookingInfo" should be:
     """
     {
-      "url": "https://www.domain.be/reservations/eventname"
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen"
+      }
     }
     """
 
@@ -332,3 +365,184 @@ Feature: Test SubEvent bookingInfo
     And I send a PATCH request to "%{eventUrl}/subEvents"
     Then the response status should be "400"
     And the response body should be valid JSON
+
+  Scenario: Create an event with a reservation link and its label inline in the subEvent
+    Given I set the JSON request payload to:
+    """
+    {
+      "mainLanguage": "nl",
+      "name": {
+        "nl": "Event met bookingInfo op subEvent"
+      },
+      "terms": [
+        {
+          "id": "0.50.4.0.0",
+          "label": "Concert",
+          "domain": "eventtype"
+        }
+      ],
+      "location": {
+        "@id": "%{placeUrl}"
+      },
+      "calendarType": "single",
+      "startDate": "2021-05-17T08:00:00+00:00",
+      "endDate": "2021-05-17T22:00:00+00:00",
+      "subEvent": [
+        {
+          "startDate": "2021-05-17T08:00:00+00:00",
+          "endDate": "2021-05-17T22:00:00+00:00",
+          "bookingInfo": {
+            "url": "https://www.domain.be/reservations/eventname",
+            "urlLabel": {
+              "nl": "Koop tickets",
+              "en": "Buy tickets"
+            }
+          }
+        }
+      ]
+    }
+    """
+    When I send a POST request to "/events/"
+    Then the response status should be "201"
+    And I keep the value of the JSON response at "url" as "eventUrl"
+    And I get the event at "%{eventUrl}"
+    And the JSON response at "subEvent/0/bookingInfo" should be:
+    """
+    {
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Koop tickets",
+        "en": "Buy tickets"
+      }
+    }
+    """
+
+  Scenario: The urlLabel of a subEvent needs a value in the main language of the event
+    Given I set the JSON request payload to:
+    """
+    {
+      "mainLanguage": "nl",
+      "name": {
+        "nl": "Event met bookingInfo op subEvent"
+      },
+      "terms": [
+        {
+          "id": "0.50.4.0.0",
+          "label": "Concert",
+          "domain": "eventtype"
+        }
+      ],
+      "location": {
+        "@id": "%{placeUrl}"
+      },
+      "calendarType": "multiple",
+      "subEvent": [
+        {
+          "startDate": "2021-05-17T08:00:00+00:00",
+          "endDate": "2021-05-17T22:00:00+00:00"
+        },
+        {
+          "startDate": "2021-05-18T08:00:00+00:00",
+          "endDate": "2021-05-18T22:00:00+00:00",
+          "bookingInfo": {
+            "url": "https://www.domain.be/reservations/eventname",
+            "urlLabel": {
+              "en": "Reserve places"
+            }
+          }
+        }
+      ]
+    }
+    """
+    When I send a POST request to "/events/"
+    Then the response status should be "400"
+    And the JSON response should be:
+    """
+    {
+      "type": "https://api.publiq.be/probs/body/invalid-data",
+      "title": "Invalid body data",
+      "status": 400,
+      "schemaErrors": [
+        {
+          "jsonPointer": "/subEvent/1/bookingInfo/urlLabel",
+          "error": "A value in the mainLanguage (nl) is required."
+        }
+      ]
+    }
+    """
+
+  Scenario: Set the reservation link and its label of a subEvent
+    Given I create an event from "events/event-with-single-calendar.json" and save the "url" as "eventUrl"
+    When I set the JSON request payload to:
+    """
+    [
+      {
+        "id": 0,
+        "bookingInfo": {
+          "url": "https://www.domain.be/reservations/eventname",
+          "urlLabel": {
+            "nl": "Koop tickets",
+            "en": "Buy tickets"
+          }
+        }
+      }
+    ]
+    """
+    And I send a PATCH request to "%{eventUrl}/subEvents"
+    Then the response status should be "204"
+    And I get the event at "%{eventUrl}"
+    And the JSON response at "subEvent/0/bookingInfo" should be:
+    """
+    {
+      "url": "https://www.domain.be/reservations/eventname",
+      "urlLabel": {
+        "nl": "Koop tickets",
+        "en": "Buy tickets"
+      }
+    }
+    """
+
+  Scenario: Replacing the reservation link of a subEvent without a label resets the label to the default
+    Given I create an event from "events/event-with-single-calendar.json" and save the "url" as "eventUrl"
+    And I set the JSON request payload to:
+    """
+    [
+      {
+        "id": 0,
+        "bookingInfo": {
+          "url": "https://www.domain.be/reservations/eventname",
+          "urlLabel": {
+            "nl": "Koop tickets"
+          }
+        }
+      }
+    ]
+    """
+    And I send a PATCH request to "%{eventUrl}/subEvents"
+    Then the response status should be "204"
+    When I set the JSON request payload to:
+    """
+    [
+      {
+        "id": 0,
+        "bookingInfo": {
+          "url": "https://www.domain.be/reservations/othername"
+        }
+      }
+    ]
+    """
+    And I send a PATCH request to "%{eventUrl}/subEvents"
+    Then the response status should be "204"
+    And I get the event at "%{eventUrl}"
+    And the JSON response at "subEvent/0/bookingInfo" should be:
+    """
+    {
+      "url": "https://www.domain.be/reservations/othername",
+      "urlLabel": {
+        "nl": "Reserveer plaatsen",
+        "fr": "Réservez des places",
+        "de": "Plätze reservieren",
+        "en": "Reserve places"
+      }
+    }
+    """

@@ -9,9 +9,11 @@ Feature: Test the events grouped by place
 
   @testIsolation
   Scenario: The place with the most events comes first, with its number of events
-    Given I create a place with name "Place with one event" and save the "url" as "placeUrl"
+    Given I create a minimal place and save the "url" as "placeUrl"
+    And I keep the value of the JSON response at "url" as "placeWithOneEventUrl"
     And I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl1"
-    And I create a place with name "Place with two events" and save the "url" as "placeUrl"
+    And I create a minimal place and save the "url" as "placeUrl"
+    And I keep the value of the JSON response at "url" as "placeWithTwoEventsUrl"
     And I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl2"
     And I create an event from "events/event-minimal-permanent.json" and save the "url" as "eventUrl3"
     And I wait for the event with url "%{eventUrl1}" to be indexed
@@ -24,9 +26,9 @@ Feature: Test the events grouped by place
     And the JSON response at "@type" should be "PagedCollection"
     And the JSON response at "totalItems" should be 2
     And the JSON response at "member" should have 2 entries
-    And the JSON response at "member/0/name/nl" should be "Place with two events"
+    And the JSON response at "member/0/@id" should be "%{placeWithTwoEventsUrl}"
     And the JSON response at "member/0/eventCount" should be 2
-    And the JSON response at "member/1/name/nl" should be "Place with one event"
+    And the JSON response at "member/1/@id" should be "%{placeWithOneEventUrl}"
     And the JSON response at "member/1/eventCount" should be 1
     And the JSON response should have "member/0/geo/latitude"
 
@@ -100,6 +102,23 @@ Feature: Test the events grouped by place
     And the JSON response at "totalItems" should be 1
     And the JSON response at "member" should have 1 entry
     And the JSON response at "member/0/eventCount" should be 1
+
+  @testIsolation
+  Scenario: An event whose location is also its departure place counts once, and in both role counts
+    Given I create a minimal place and save the "url" as "placeUrl"
+    And I keep the value of the JSON response at "url" as "departurePlaceUrl"
+    And I wait for the place with url "%{placeUrl}" to be indexed
+    And I create an event from "events/departure-places/event-with-departure-place.json" and save the "url" as "eventUrl"
+    And I wait for the event with url "%{eventUrl}" to be indexed
+    And I am using the Search API v3 base URL
+    When I send a GET request to "/events/grouped-by-place" with parameters:
+      | disableDefaultFilters | true |
+    Then the response status should be "200"
+    And the JSON response at "totalItems" should be 1
+    And the JSON response at "member/0/@id" should be "%{placeUrl}"
+    And the JSON response at "member/0/eventCount" should be 1
+    And the JSON response at "member/0/locationEventCount" should be 1
+    And the JSON response at "member/0/departureEventCount" should be 1
 
   @testIsolation
   Scenario: Without matching events there are no places

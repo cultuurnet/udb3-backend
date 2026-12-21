@@ -93,7 +93,7 @@ class EventExportCommandHandlerTest extends TestCase
         $this->eventExportService->expects($this->once())
             ->method('exportEvents')
             ->with(
-                new OOXMLFileFormat($exportEventsAsOOXML->getInclude(), null, $this->calendarSummary),
+                new OOXMLFileFormat($exportEventsAsOOXML->getInclude(), $this->calendarSummary),
                 new EventExportQuery('query'),
                 new EmailAddress('jane@anonymous.com'),
                 $this->logger,

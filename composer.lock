@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e5f9a0c577de8858a3fd766810410605",
+    "content-hash": "10ccc7bddae9f38e07fef4f6b1bf80fd",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -5910,16 +5910,16 @@
         },
         {
             "name": "publiq/udb3-json-schemas",
-            "version": "dev-III-7605-boa-capacity",
+            "version": "dev-III-7622-optional-url-label",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cultuurnet/udb3-json-schemas.git",
-                "reference": "ce2d19918539dd51bb1c0574da6d198abc4b29a0"
+                "reference": "9e4d799b959c2654e86adae3837b5a107b600a45"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cultuurnet/udb3-json-schemas/zipball/ce2d19918539dd51bb1c0574da6d198abc4b29a0",
-                "reference": "ce2d19918539dd51bb1c0574da6d198abc4b29a0",
+                "url": "https://api.github.com/repos/cultuurnet/udb3-json-schemas/zipball/9e4d799b959c2654e86adae3837b5a107b600a45",
+                "reference": "9e4d799b959c2654e86adae3837b5a107b600a45",
                 "shasum": ""
             },
             "type": "library",
@@ -5936,9 +5936,9 @@
             "description": "UiTdatabank JSON schemas, useful for validating JSON request bodies.",
             "support": {
                 "issues": "https://github.com/cultuurnet/udb3-json-schemas/issues",
-                "source": "https://github.com/cultuurnet/udb3-json-schemas/tree/III-7605-boa-capacity"
+                "source": "https://github.com/cultuurnet/udb3-json-schemas/tree/III-7622-optional-url-label"
             },
-            "time": "2026-12-07T14:26:04+00:00"
+            "time": "2026-12-16T14:41:42+00:00"
         },
         {
             "name": "ralouphie/getallheaders",
@@ -13033,6 +13033,6 @@
         "ext-tidy": "*",
         "ext-xmlreader": "*"
     },
-    "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "platform-dev": [],
+    "plugin-api-version": "2.6.0"
 }

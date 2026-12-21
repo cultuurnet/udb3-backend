@@ -82,7 +82,6 @@
                         </td>
                     </tr>
                     {%-  if event.price != 'Gratis' and event.uitpas -%}
-                    {% set tarifflabel = brand == "paspartoe" ? "Reductieprijs" : "Kansentarief" %}
                     {%- for tariff in event.uitpas.prices %}
 
                     <tr>
@@ -90,12 +89,7 @@
                             <i class="fa fa-eur"></i>&nbsp;
                         </td>
                         <td>
-                            {% if not tariff.forOtherCardSystems -%}
-                                {{ tariff.price }} {{ tarifflabel }} voor {{ tariff.cardSystem }}
-                            {%- else -%}
-                                {{ tariff.price }} {{ tarifflabel }} voor kaarthouders uit een andere regio
-                            {%- endif %}
-
+                            {{ tariff.price }} {{ brand == "paspartoe" ? tariff.name|replace({'Kansentarief': 'Reductieprijs'}) : tariff.name }}
                         </td>
                     </tr>
                     {%- endfor %}

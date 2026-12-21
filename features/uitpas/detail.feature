@@ -14,7 +14,6 @@ Feature: Get the UiTPAS details of an event
     """
     {
       "@id": "%{baseUrl}/uitpas/events%{uitpasEventId}",
-      "cardSystems": "%{baseUrl}/uitpas/events%{uitpasEventId}/card-systems",
-      "hasTicketSales": false
+      "cardSystems": "%{baseUrl}/uitpas/events%{uitpasEventId}/card-systems"
     }
     """

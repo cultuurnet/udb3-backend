@@ -31,6 +31,7 @@ final class MainLanguageValidatingRequestBodyParser implements RequestBodyParser
         '$.name',
         '$.description',
         '$.bookingInfo.urlLabel',
+        '$.subEvent[*].bookingInfo.urlLabel',
         '$.priceInfo[*].name',
         '$.status.reason',
     ];
@@ -62,17 +63,9 @@ final class MainLanguageValidatingRequestBodyParser implements RequestBodyParser
 
         foreach ($this->translatableFields as $translatableField) {
             $jsonObject = new JsonObject($data, true);
-            $fieldData = $jsonObject->get($translatableField);
-
-            if (!$fieldData || !is_array($fieldData)) {
-                // Either the field is not required and not present, or it is required but not present but it will be
-                // handled by the JSON schema validation, or it is present but in an unexpected type which will also be
-                // handled by the JSON schema validation.
-                continue;
-            }
 
             if (!str_contains($translatableField, '[*]')) {
-                if (!isset($fieldData[$mainLanguage])) {
+                if (!$this->hasMainLanguageValue($jsonObject->get($translatableField), $mainLanguage)) {
                     $errors[] = new SchemaError(
                         $this->jsonPathToJsonPointer($translatableField),
                         'A value in the mainLanguage (' . $mainLanguage . ') is required.'
@@ -82,10 +75,23 @@ final class MainLanguageValidatingRequestBodyParser implements RequestBodyParser
                 continue;
             }
 
-            foreach ($fieldData as $fieldIndex => $fieldValue) {
-                if (!isset($fieldValue[$mainLanguage])) {
+            // Look up the field per item of the list, so the index in the error stays right when the field is
+            // optional and only some items have it.
+            [$listPath, $itemPath] = explode('[*]', $translatableField, 2);
+            $items = $jsonObject->get($listPath);
+            if (!is_array($items)) {
+                continue;
+            }
+
+            foreach ($items as $index => $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+
+                $fieldData = (new JsonObject($item, true))->get('$' . $itemPath);
+                if (!$this->hasMainLanguageValue($fieldData, $mainLanguage)) {
                     $errors[] = new SchemaError(
-                        $this->jsonPathToJsonPointer($translatableField, $fieldIndex),
+                        $this->jsonPathToJsonPointer($translatableField, $index),
                         'A value in the mainLanguage (' . $mainLanguage . ') is required.'
                     );
                 }
@@ -97,6 +103,18 @@ final class MainLanguageValidatingRequestBodyParser implements RequestBodyParser
         }
 
         return $request;
+    }
+
+    /**
+     * A field that is missing or has an unexpected type passes here: the JSON schema validation handles those.
+     */
+    private function hasMainLanguageValue(mixed $fieldData, string $mainLanguage): bool
+    {
+        if (!$fieldData || !is_array($fieldData)) {
+            return true;
+        }
+
+        return isset($fieldData[$mainLanguage]);
     }
 
     private function jsonPathToJsonPointer(string $jsonPath, int $index = null): string
