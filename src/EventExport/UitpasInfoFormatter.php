@@ -25,7 +25,6 @@ class UitpasInfoFormatter
         $advantages = $uitpasInfo->getAdvantages();
         $advantageLabels = [
             EventAdvantage::pointCollecting()->toString() => 'Spaar punten',
-            EventAdvantage::kansenTarief()->toString() => 'Korting voor kansentarief',
         ];
         foreach ($advantageLabels as $advantage => $advantageLabel) {
             if (!in_array(new EventAdvantage($advantage), $advantages)) {
