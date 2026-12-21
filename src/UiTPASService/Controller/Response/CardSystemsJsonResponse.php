@@ -4,44 +4,22 @@ declare(strict_types=1);
 
 namespace CultuurNet\UDB3\UiTPASService\Controller\Response;
 
-use CultureFeed_Uitpas_CardSystem;
-use CultureFeed_Uitpas_DistributionKey;
 use CultuurNet\UDB3\Http\Response\JsonResponse;
 use CultuurNet\UDB3\Json;
 use CultuurNet\UDB3\UiTPAS\CardSystem\CardSystem;
 use Slim\Psr7\Interfaces\HeadersInterface;
 use UnexpectedValueException;
 
-class CardSystemsJsonResponse extends JsonResponse
+final class CardSystemsJsonResponse extends JsonResponse
 {
     /**
-     * @param CultureFeed_Uitpas_CardSystem[] $cardSystems
-     */
-    public function __construct(array $cardSystems, int $status = 200, ?HeadersInterface $headers = null)
-    {
-        $data = [];
-        foreach ($cardSystems as $cardSystem) {
-            $data[$cardSystem->id] = $this->convertCardSystemToArray($cardSystem);
-        }
-
-        $content = Json::encode($data);
-
-        parent::__construct($content, $status, $headers);
-    }
-
-    /**
-     * Builds the response from the UiTPAS REST value objects instead of the legacy CultureFeed
-     * objects. Unlike the legacy endpoint, which only knows about the card systems that are active
-     * for an event, this returns every card system linked to its organizer and says per entry
-     * whether it is enabled, so consumers know what they can still turn on.
+     * Returns every card system linked to the organizer of the event and says per entry whether it is
+     * enabled, so consumers know what they can still turn on.
      *
      * @param CardSystem[] $cardSystems
      */
-    public static function fromCardSystems(
-        array $cardSystems,
-        int $status = 200,
-        ?HeadersInterface $headers = null
-    ): JsonResponse {
+    public function __construct(array $cardSystems, int $status = 200, ?HeadersInterface $headers = null)
+    {
         $data = [];
         foreach ($cardSystems as $cardSystem) {
             $id = self::toIntId($cardSystem->getId()->toNative());
@@ -64,7 +42,7 @@ class CardSystemsJsonResponse extends JsonResponse
             ];
         }
 
-        return new JsonResponse(Json::encode($data), $status, $headers);
+        parent::__construct(Json::encode($data), $status, $headers);
     }
 
     /**
@@ -80,27 +58,5 @@ class CardSystemsJsonResponse extends JsonResponse
         }
 
         return $intId;
-    }
-
-    private function convertCardSystemToArray(CultureFeed_Uitpas_CardSystem $cardSystem): array
-    {
-        $distributionKeys = [];
-        foreach ($cardSystem->distributionKeys as $distributionKey) {
-            $distributionKeys[$distributionKey->id] = $this->convertDistributionKeyToArray($distributionKey);
-        }
-
-        return [
-            'id' => $cardSystem->id,
-            'name' => $cardSystem->name,
-            'distributionKeys' => $distributionKeys,
-        ];
-    }
-
-    private function convertDistributionKeyToArray(CultureFeed_Uitpas_DistributionKey $distributionKey): array
-    {
-        return [
-            'id' => $distributionKey->id,
-            'name' => $distributionKey->name,
-        ];
     }
 }

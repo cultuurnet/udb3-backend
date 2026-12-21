@@ -24,7 +24,7 @@ final class GetCardSystemsFromEventRequestHandler implements RequestHandlerInter
     {
         $eventId = (new RouteParameters($request))->getEventId();
 
-        return CardSystemsJsonResponse::fromCardSystems(
+        return new CardSystemsJsonResponse(
             $this->uitpasClient->getEventCardSystems($eventId)
         );
     }

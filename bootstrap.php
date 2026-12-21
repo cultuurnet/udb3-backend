@@ -76,7 +76,6 @@ use CultuurNet\UDB3\UiTPAS\UiTPASClientServiceProvider;
 use CultuurNet\UDB3\UiTPAS\UiTPASIncomingEventServicesProvider;
 use CultuurNet\UDB3\UiTPASService\UiTPASServiceEventServiceProvider;
 use CultuurNet\UDB3\UiTPASService\UiTPASServiceLabelsServiceProvider;
-use CultuurNet\UDB3\UiTPASService\UiTPASServiceOrganizerServiceProvider;
 use CultuurNet\UDB3\User\UserServiceProvider;
 use CultuurNet\UDB3\Verenigingsloket\VerenigingsloketServiceProvider;
 use League\Container\Container;
@@ -175,7 +174,6 @@ $container->addServiceProvider(new BulkLabelOfferServiceProvider());
 $container->addServiceProvider(new UiTPASClientServiceProvider());
 $container->addServiceProvider(new UiTPASServiceLabelsServiceProvider());
 $container->addServiceProvider(new UiTPASServiceEventServiceProvider());
-$container->addServiceProvider(new UiTPASServiceOrganizerServiceProvider());
 $container->addServiceProvider(new UiTPASIncomingEventServicesProvider());
 
 /** Media */
