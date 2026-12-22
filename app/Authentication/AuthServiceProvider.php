@@ -91,7 +91,7 @@ final class AuthServiceProvider extends AbstractServiceProvider
                 $authenticator->addPublicRoute('~^/images/[\w\-]+/?$~', ['GET']);
                 $authenticator->addPublicRoute('~^/jobs~', ['GET']);
                 $authenticator->addPublicRoute('~^/uitpas~', ['GET']);
-                $authenticator->addPublicRoute('~^/news-articles~', ['GET', 'DELETE', 'POST', 'PUT']);
+                $authenticator->addPublicRoute('~^/news-articles~', ['GET']);
                 $authenticator->addPublicRoute('~^/cultuurkuur~', ['GET']);
                 $authenticator->addPublicRoute('~^/holidays/?$~', ['GET']);
 
@@ -99,7 +99,11 @@ final class AuthServiceProvider extends AbstractServiceProvider
                 // the rewrite happens after the auth check. But can be removed once we use the new PSR router for all
                 // routes because on the new router the rewrite will happen before the auth check.
                 $authenticator->addPublicRoute('~^/(events|event|places|place)/[\w\-]+/calsum/?$~', ['GET']);
-                $authenticator->addPublicRoute('~^/news_articles~', ['GET', 'DELETE', 'POST', 'PUT']);
+
+                // Writes on news articles need a token. Until all callers send a valid one, a missing or invalid token is only logged.
+                if (!($container->get('config')['news_articles_require_token'] ?? false)) {
+                    $authenticator->addOptionalAuthenticationRoute('~^/news-articles~', ['DELETE', 'POST', 'PUT']);
+                }
 
                 // Permission checks on routes that do not dispatch commands (commands already have permission checks
                 // built-in). In the future when all controllers are refactored to RequestHandlerInterface

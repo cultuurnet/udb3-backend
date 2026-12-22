@@ -2,6 +2,7 @@ Feature: Test the curator API
 
   Background:
     Given I am using the UDB3 base URL
+    And I am authorized with an OAuth client access token for "test_client"
     And I send and accept "application/json"
     And I create a random name of 12 characters
 
@@ -350,7 +351,7 @@ Feature: Test the curator API
     And I keep the value of the JSON response at "eventId" as "eventId"
 
     Given I am not using an UiTID v1 API key
-    And I am not authorized
+    And I am authorized with an OAuth client access token for "test_client"
     When I set the JSON request payload to:
     """
     {
