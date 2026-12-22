@@ -1,0 +1,48 @@
+# Same exclusions as the deb (lib/tasks/build_artifact.rake)
+.git*
+pkg/
+lib/
+Rakefile
+Gemfile
+Gemfile.lock
+.bundle/
+Jenkinsfile
+docker*
+Dockerfile
+features/
+tests/
+
+# Dev tooling and docs
+.claude/
+.config/
+.ruby-lsp/
+.editorconfig
+.php-cs-fixer*
+behat.php
+CLAUDE.md
+contrib/
+docs/
+Makefile
+phpstan.neon
+phpunit.xml*
+readme.md
+rector.php
+
+# Local secrets and config. Puppet mounts the real ones at runtime.
+.env*
+/config.php
+/config.*.php
+*.pem
+
+# Built inside the image
+vendor/
+
+# Runtime data
+cache/
+session/
+output/
+log/*
+web/downloads/*
+web/uploads/*
+web/media/
+web/images/

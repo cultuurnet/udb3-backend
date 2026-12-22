@@ -20,7 +20,6 @@ cat >> .env <<'EOF'
 COMPOSE_PROJECT_NAME=udb3-backend-{{ branch | sanitize | lower }}
 UDB3_STACK=uitdatabank-{{ branch | sanitize | lower }}
 FORWARD_HTTP_PORT={{ (branch ~ "-http") | hash_port }}
-FORWARD_XDEBUG_HTTP_PORT={{ (branch ~ "-xdebug") | hash_port }}
 MYSQL_PORT={{ (branch ~ "-mysql") | hash_port }}
 FORWARD_REDIS_PORT={{ (branch ~ "-redis") | hash_port }}
 FORWARD_RABBITMQ_PORT={{ (branch ~ "-amqp") | hash_port }}

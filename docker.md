@@ -78,7 +78,7 @@ Several stacks can run side by side, for example one per git worktree. Each stac
 | --- | --- |
 | `UDB3_STACK` (container name suffix and network name) | `uitdatabank` |
 | `COMPOSE_PROJECT_NAME` (prefix of the data volumes) | folder name |
-| `FORWARD_HTTP_PORT` / `FORWARD_XDEBUG_HTTP_PORT` | `8000` / `8001` |
+| `FORWARD_HTTP_PORT` | `8000` |
 | `MYSQL_PORT` / `FORWARD_REDIS_PORT` | `3306` / `6379` |
 | `FORWARD_RABBITMQ_PORT` / `FORWARD_RABBITMQ_MANAGEMENT_PORT` | `5672` / `15672` |
 | `MAILPIT_GUI_PORT` / `MAILPIT_SMTP_PORT` | `8025` / `1025` |

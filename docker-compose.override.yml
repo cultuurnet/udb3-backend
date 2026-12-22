@@ -1,0 +1,44 @@
+# Local development, loaded automatically on top of docker-compose.yml: builds the
+# Dockerfile's dev target and mounts the working tree, so code changes need no rebuild.
+
+x-dev-app: &dev-app
+  image: ${COMPOSE_PROJECT_NAME:-udb3-backend}-entry-api-dev
+  # Built once by the entry-api service
+  pull_policy: never
+  environment:
+    XDEBUG_MODE: ${XDEBUG_MODE:-off}
+    # Empty, so every channel writes to its own file in ./log. Any non-empty
+    # value would send the logs to stdout.
+    LOG_TO_STDOUT: ""
+  volumes:
+    - .:/var/www/html:cached
+    # Exports end up in the working tree
+    - ./web/downloads:/var/www/html/web/downloads
+
+services:
+  entry-web-assets:
+    <<: *dev-app
+
+  entry-api:
+    <<: *dev-app
+    build:
+      context: .
+      target: dev
+    pull_policy: build
+
+  entry-nginx:
+    volumes:
+      - ./web:/var/www/html/web:ro
+      - ./web/downloads:/var/www/html/web/downloads:ro
+
+  bulk-label-offer-worker:
+    <<: *dev-app
+
+  mail-worker:
+    <<: *dev-app
+
+  event-export-worker:
+    <<: *dev-app
+
+  amqp-listener-uitpas:
+    <<: *dev-app
