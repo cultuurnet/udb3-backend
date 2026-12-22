@@ -167,13 +167,8 @@ use CultuurNet\UDB3\Mailinglist\SubscribeUserToMailinglistRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\AddCardSystemToEventRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\DeleteCardSystemFromEventRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\GetCardSystemsFromEventRequestHandler;
-use CultuurNet\UDB3\UiTPASService\Controller\GetCardSystemsFromOrganizerRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\GetUiTPASDetailRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\GetUiTPASLabelsRequestHandler;
-use CultuurNet\UDB3\UiTPASService\Controller\LegacyAddCardSystemToEventRequestHandler;
-use CultuurNet\UDB3\UiTPASService\Controller\LegacyDeleteCardSystemFromEventRequestHandler;
-use CultuurNet\UDB3\UiTPASService\Controller\LegacyGetCardSystemsFromEventRequestHandler;
-use CultuurNet\UDB3\UiTPASService\Controller\LegacySetCardSystemsOnEventRequestHandler;
 use CultuurNet\UDB3\UiTPASService\Controller\SetCardSystemsOnEventRequestHandler;
 use League\Route\RouteGroup;
 use League\Route\Router;
@@ -240,14 +235,9 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
 
                 $this->bindSavedSearches($router);
 
-                $this->bindUiTPASEvents(
-                    $router,
-                    $container->get('config')['uitpas']['rest_api']['enabled'] ?? false
-                );
+                $this->bindUiTPASEvents($router);
 
                 $this->bindUiTPASLabels($router);
-
-                $this->bindUiTPASOrganizers($router);
 
                 $this->bindMailinglist($router);
 
@@ -620,45 +610,20 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
         });
     }
 
-    private function bindUiTPASEvents(Router $router, bool $useRestApi): void
+    private function bindUiTPASEvents(Router $router): void
     {
-        $router->group('uitpas/events', function (RouteGroup $routeGroup) use ($useRestApi): void {
+        $router->group('uitpas/events', function (RouteGroup $routeGroup): void {
             $routeGroup->get('{eventId}/', GetUiTPASDetailRequestHandler::class);
 
-            $routeGroup->get(
-                '{eventId}/card-systems/',
-                $useRestApi
-                    ? GetCardSystemsFromEventRequestHandler::class
-                    : LegacyGetCardSystemsFromEventRequestHandler::class
-            );
+            $routeGroup->get('{eventId}/card-systems/', GetCardSystemsFromEventRequestHandler::class);
 
-            $routeGroup->put(
-                '{eventId}/card-systems/',
-                $useRestApi
-                    ? SetCardSystemsOnEventRequestHandler::class
-                    : LegacySetCardSystemsOnEventRequestHandler::class
-            );
+            $routeGroup->put('{eventId}/card-systems/', SetCardSystemsOnEventRequestHandler::class);
 
-            $routeGroup->put(
-                '{eventId}/card-systems/{cardSystemId}/',
-                $useRestApi
-                    ? AddCardSystemToEventRequestHandler::class
-                    : LegacyAddCardSystemToEventRequestHandler::class
-            );
+            $routeGroup->put('{eventId}/card-systems/{cardSystemId}/', AddCardSystemToEventRequestHandler::class);
 
-            $routeGroup->put(
-                '{eventId}/card-systems/{cardSystemId}/distribution-key/{distributionKeyId}/',
-                $useRestApi
-                    ? AddCardSystemToEventRequestHandler::class
-                    : LegacyAddCardSystemToEventRequestHandler::class
-            );
+            $routeGroup->put('{eventId}/card-systems/{cardSystemId}/distribution-key/{distributionKeyId}/', AddCardSystemToEventRequestHandler::class);
 
-            $routeGroup->delete(
-                '{eventId}/card-systems/{cardSystemId}/',
-                $useRestApi
-                    ? DeleteCardSystemFromEventRequestHandler::class
-                    : LegacyDeleteCardSystemFromEventRequestHandler::class
-            );
+            $routeGroup->delete('{eventId}/card-systems/{cardSystemId}/', DeleteCardSystemFromEventRequestHandler::class);
         });
     }
 
@@ -666,13 +631,6 @@ final class PsrRouterServiceProvider extends AbstractServiceProvider
     {
         $router->group('uitpas/labels', function (RouteGroup $routeGroup): void {
             $routeGroup->get('', GetUiTPASLabelsRequestHandler::class);
-        });
-    }
-
-    private function bindUiTPASOrganizers(Router $router): void
-    {
-        $router->group('uitpas/organizers', function (RouteGroup $routeGroup): void {
-            $routeGroup->get('{organizerId}/card-systems/', GetCardSystemsFromOrganizerRequestHandler::class);
         });
     }
 

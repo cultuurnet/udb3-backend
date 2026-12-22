@@ -17,7 +17,6 @@ use CultuurNet\UDB3\EventExport\CalendarSummary\CalendarSummaryRepositoryInterfa
 use CultuurNet\UDB3\EventExport\CalendarSummary\ContentType;
 use CultuurNet\UDB3\EventExport\CalendarSummary\Format;
 use CultuurNet\UDB3\EventExport\DeparturePlaces\DeparturePlaceResolver;
-use CultuurNet\UDB3\EventExport\Format\HTML\Uitpas\EventInfo\EventInfoServiceInterface;
 use CultuurNet\UDB3\EventExport\Media\MediaFinder;
 use CultuurNet\UDB3\EventExport\Media\Url;
 use CultuurNet\UDB3\EventExport\OvernightStayResolver;
@@ -49,8 +48,6 @@ class TabularDataEventFormatter
 
     protected UitpasInfoFormatter $uitpasInfoFormatter;
 
-    protected ?EventInfoServiceInterface $uitpas = null;
-
     protected ?CalendarSummaryRepositoryInterface $calendarSummaryRepository = null;
 
     protected NumberFormatterInterface $currencyFormatter;
@@ -66,7 +63,6 @@ class TabularDataEventFormatter
      */
     public function __construct(
         array $include,
-        EventInfoServiceInterface $uitpas = null,
         ?CalendarSummaryRepositoryInterface $calendarSummaryRepository = null,
         ?DeparturePlaceResolver $departurePlaceResolver = null
     ) {
@@ -76,7 +72,6 @@ class TabularDataEventFormatter
         $this->faqFilter->addEllipsis();
         $this->faqFilter->turnOnWordSafe(1);
         $this->includedProperties = $this->includedOrDefaultProperties($include);
-        $this->uitpas = $uitpas;
         $this->uitpasInfoFormatter = new UitpasInfoFormatter(new PriceFormatter(2, ',', '.', 'Gratis'));
         $this->calendarSummaryRepository = $calendarSummaryRepository;
 
@@ -322,38 +317,19 @@ class TabularDataEventFormatter
             'kansentarief' => [
                 'name' => 'kansentarief',
                 'include' => function ($event) {
-                    $eventUri = $event->{'@id'};
-                    $uriParts = explode('/', $eventUri);
-                    $eventId = array_pop($uriParts);
+                    $tariffs = $this->uitpasInfoFormatter->formatKansentarief($event);
 
-                    $uitpasInfo = $this->uitpasInfoFormatter->format(
-                        $this->uitpas->getEventInfo($eventId)
-                    );
-
-                    $cardSystems = array_reduce(
-                        $uitpasInfo['prices'],
-                        function ($cardSystems, $tariff) {
-                            $cardSystem = $cardSystems[$tariff['cardSystem']] ?? '';
-                            $cardSystem = empty($cardSystem)
-                                ? $tariff['cardSystem'] . ': € ' . $tariff['price']
-                                : $cardSystem . ' / € ' . $tariff['price'];
-
-                            $cardSystems[$tariff['cardSystem']] = $cardSystem;
-                            return $cardSystems;
-                        },
-                        []
-                    );
-
-                    $formattedTariffs = array_reduce(
-                        $cardSystems,
-                        function ($tariffs, $cardSystemPrices) {
-                            return $tariffs ? $tariffs . ' | ' . $cardSystemPrices : $cardSystemPrices;
-                        }
-                    );
-
-                    if (!empty($formattedTariffs)) {
-                        return $formattedTariffs;
+                    if (empty($tariffs)) {
+                        return null;
                     }
+
+                    return implode(
+                        ' | ',
+                        array_map(
+                            static fn (array $tariff): string => $tariff['name'] . ': € ' . $tariff['price'],
+                            $tariffs
+                        )
+                    );
                 },
                 'property' => 'kansentarief',
             ],
